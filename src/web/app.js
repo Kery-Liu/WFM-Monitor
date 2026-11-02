@@ -23,6 +23,33 @@ const S = {
   lang: 'zh',
   theme: 'auto',
   effectiveTheme: 'dark',
+  // ---- 详情页挂单面板 ----
+  detailFit: true, // 是否「精确撑满」模式（矮窗口下退回块布局）
+  detailRows: 10, // 当前能塞下多少行
+  detailRowH: 0, // 实测行高，用于换算
+  detailAnimating: false, // 放大/收起动画进行中：期间挂起整页重建
+  detailRenderQueued: false,
+  detailWant: 0, // 用户点「显示更多」后希望至少看到多少条
+  detailOrders: { id: null, sig: '', rows: [], total: 0, loading: false },
+  ordersExpand: { id: null, on: false },
+  // ---- 快速查询 ----
+  quick: {
+    query: '',
+    seq: 0,
+    results: [],
+    weapons: [],
+    selected: null,
+    mode: 'market', // market | auction
+    data: null,
+    loading: false,
+    error: null,
+    filter: 'sell', // sell | buy | all
+    shown: 200,
+    auctionMode: 'buyout',
+    polarity: '',
+    sortBy: 'price_asc',
+    localSort: 'price', // price | rerolls | mastery（紫卡本地排，只用已有 100 条）
+  },
 };
 
 /** 本地占位图：物品官方缺图或图片加载失败时使用，随应用打包，不依赖网络 */
@@ -277,6 +304,42 @@ function beep() {
 
 // ---------------- 游戏内私聊文案 ----------------
 /**
+ * 遗物精炼四档。订单里用 subtype 表达，mod 的 subtype 恒为 "regular"，
+ * 所以判定一律看值域，不看物品类型——数据自证，不会误判。
+ */
+const RELIC_KEYS = ['intact', 'exceptional', 'flawless', 'radiant'];
+const RELIC_ZH = { intact: '完好', exceptional: '卓越', flawless: '无瑕', radiant: '光辉' };
+const RELIC_EN = { intact: 'Intact', exceptional: 'Exceptional', flawless: 'Flawless', radiant: 'Radiant' };
+
+function relicLabel(s) {
+  if (!s) return '';
+  return isEN() ? (RELIC_EN[s] || s) : (RELIC_ZH[s] || s);
+}
+
+/** 分等级物品的「等级」标签：遗物走精炼，mod/赋能走 rank */
+function rankLabel(o) {
+  if (!o) return '';
+  if (RELIC_KEYS.includes(o.subtype)) return relicLabel(o.subtype);
+  if (o.rank != null) return isEN() ? `Lv.${o.rank}` : `${o.rank} 级`;
+  return '--';
+}
+
+/** 目标当前锁定的等级/精炼；没锁定返回空串（用于卡片与详情的 pill） */
+function targetRankPill(t) {
+  if (!t) return '';
+  if (t.subtypeFilter) return `<span class="pill gold">${esc(relicLabel(t.subtypeFilter))}</span>`;
+  if (t.rankFilter != null) return `<span class="pill gold">${isEN() ? `Rank ${t.rankFilter}` : `等级 ${t.rankFilter}`}</span>`;
+  return '';
+}
+
+/** 这个目标对应的物品是否分等级（决定要不要画等级列/等级控件） */
+function isRankableItem(t) {
+  if (!t) return false;
+  if ((t.tags || []).includes('relic')) return true;
+  return t.maxRank != null;
+}
+
+/**
  * 私聊文案跟随「对方」的语言，而不是我自己的界面语言。
  * 官方订单的 user.locale 实测分布是 en 544 / zh-hans 200 / 其余为 ru/fr/es 等，
  * 所以只分两档：locale 以 zh 开头就发中文，其余（含缺失）一律英文，国际通用。
@@ -306,7 +369,12 @@ function buildWhisper(order, t) {
     subject = zh ? `"${riven}" ${weapon}紫卡` : `"${riven}" ${weapon} riven`;
   } else {
     let base = zh ? (t.nameZh || t.nameEn || t.slug || '') : (t.nameEn || t.nameZh || t.slug || '');
-    if (order.rank != null) base += zh ? ` (等级 ${order.rank})` : ` (rank ${order.rank})`;
+    // 遗物：带精炼等级（WFM 官方文案形如 "Lith G1 Relic (Radiant)"）
+    if (RELIC_KEYS.includes(order.subtype)) {
+      base += zh ? ` (${RELIC_ZH[order.subtype]})` : ` (${RELIC_EN[order.subtype]})`;
+    } else if (order.rank != null) {
+      base += zh ? ` (等级 ${order.rank})` : ` (rank ${order.rank})`;
+    }
     subject = `"${base}"`;
   }
 
@@ -623,6 +691,19 @@ async function boot() {
 function bindGlobal() {
   initHints();
   window.addEventListener('resize', () => syncAllSegInk(false));
+  // 窗口/缩放/字体变化都可能改变挂单面板能塞几行
+  if (window.ResizeObserver) {
+    let roTimer = 0;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(roTimer);
+      roTimer = setTimeout(() => {
+        syncAllSegInk(false);
+        syncDetailFit(false);
+      }, 120);
+    });
+    const detailPane = $('#pane-detail');
+    if (detailPane) ro.observe(detailPane);
+  }
   $('#tabs').addEventListener('click', async (e) => {
     const btn = e.target.closest('.tab');
     if (!btn) return;
@@ -774,6 +855,7 @@ function renderAll() {
   renderPauseState();
   renderTargets();
   renderDetail();
+  renderQuick();
   renderEvents();
   renderSettings();
   renderDiagPane();
@@ -864,6 +946,7 @@ function renderTargets() {
           ${!t.enabled ? '<span class="pill gray">已停用</span>' : ''}
           ${t.enabled && v.state === 'error' ? `<span class="pill red">异常</span>` : ''}
           <span class="pill">${esc(t.kind === 'auction' ? '拍卖' : t.direction === 'sell' ? '收购' : '出售')}</span>
+          ${targetRankPill(t)}
           <span class="pill ${v.failures ? 'red' : ''}">${v.schedule && v.schedule.mode === 'auto' ? `${tierLabel(v.schedule.tier)} · ${v.schedule.effectiveSec}s` : `${t.intervalSec}s`}</span>
           ${t.enabled ? `<span class="pill gray" data-countdown="${v.nextInMs || 0}">${dur(v.nextInMs || 0)}</span>` : '<span class="pill gray">不采集</span>'}
         </div>
@@ -880,6 +963,11 @@ function selectedView() {
 
 function renderDetail() {
   const pane = $('#pane-detail');
+  // 展开/收起动画期间不重建整页：监控每周期推两次 update，重建会直接打断过渡
+  if (S.detailAnimating) {
+    S.detailRenderQueued = true;
+    return;
+  }
   const v = selectedView();
   if (!v) {
     pane.innerHTML = `<div class="empty">
@@ -890,6 +978,7 @@ function renderDetail() {
   }
   const t = v.target;
   const snap = v.snapshot || {};
+  const expanded = S.ordersExpand.id === v.id && S.ordersExpand.on;
   const name = dn(t);
   const kindLabel = t.kind === 'auction' ? '紫卡拍卖' : '市场挂单';
   const dirLabel = t.kind === 'auction'
@@ -905,6 +994,7 @@ function renderDetail() {
   ];
 
   pane.innerHTML = `
+    <div class="detail-top" id="detail-top">
     <div class="detail-head">
       <div class="detail-title">
         <h2>${esc(name)}</h2>
@@ -912,6 +1002,7 @@ function renderDetail() {
           <span class="pill teal">${kindLabel}</span>
           <span class="pill">${esc(statusText[t.buyerFilter] || '全部玩家')}</span>
           ${t.kind === 'auction' ? `<span class="pill">${esc(t.weaponSlug || '')}</span>` : `<span class="pill gray mono">${esc(t.slug || '')}</span>`}
+          ${targetRankPill(t)}
           ${snap.matched ? '<span class="pill gold">● 达标中</span>' : ''}
           ${v.lastError ? `<span class="pill red">最近一次失败：${esc(v.lastError.kind || '')}</span>` : ''}
           ${snap.allBest ? `<button type="button" class="pill warn" id="btn-allmin" title="${isEN() ? 'Includes offline sellers — usually not tradable right away' : '含离线玩家，可能无法立即成交'}">${isEN() ? 'Lowest' : '全网最低'} ${p(snap.allBest.price)}</button>` : ''}
@@ -950,15 +1041,36 @@ function renderDetail() {
         <div class="note" id="chart-note">${chartNote(v)}</div>
       </div>
     </div>
+    </div><!-- /detail-top -->
 
-    <div class="panel">
+    <div class="panel panel-orders" id="orders-panel">
       <div class="panel-head">
-        <span>当前符合筛选的挂单（前 10）</span>
-        <span class="note">最后更新 ${esc(ago(v.lastSuccessAt))}</span>
+        <span>当前符合筛选的挂单</span>
+        <span class="row gap8">
+          <button type="button" class="icon-btn" id="btn-orders-expand"
+                  title="${expanded ? '收起挂单' : '展开挂单'}" aria-label="${expanded ? '收起挂单' : '展开挂单'}">
+            <span class="only-collapsed">${ICON_EXPAND}</span>
+            <span class="only-expanded">${ICON_COLLAPSE}</span>
+          </button>
+          <span class="note" id="orders-note">最后更新 ${esc(ago(v.lastSuccessAt))}</span>
+        </span>
       </div>
-      <div class="panel-body flush">${ordersTable(snap, t)}</div>
+      <div class="panel-body flush" id="orders-body"></div>
+      <div class="panel-foot" id="orders-foot"></div>
     </div>
   `;
+
+  // 展开态直接落终态：首帧即终值，CSS 过渡不会重放
+  pane.classList.toggle('is-expanded', expanded);
+  if (expanded) {
+    const top = $('#detail-top', pane);
+    if (top) {
+      top.style.height = '0px';
+      top.style.overflow = 'hidden';
+      top.style.opacity = '0';
+      top.inert = true;
+    }
+  }
 
   // 错开入场只在新选中的目标上播放一次：轮询重绘不重放，避免每秒闪一下
   if (S.animKey !== v.id) {
@@ -969,8 +1081,241 @@ function renderDetail() {
     setTimeout(() => pane.classList.remove('stagger'), 700);
   }
 
+  syncDetailRows(v);
   bindDetail(v);
+  paintOrdersBody();
+  // 首帧的布局往往还没定（图表占位、字体、stagger 入场都会影响高度），
+  // 连测三次收敛；行数没变时不会重绘，所以不会抖。
+  requestAnimationFrame(() => {
+    syncDetailFit(false);
+    requestAnimationFrame(() => syncDetailFit(false));
+  });
+  setTimeout(() => syncDetailFit(false), 160);
   bindChartHover($('#chart-box', pane));
+}
+
+// ---------------- 详情页：挂单面板自适应 / 放大 ----------------
+const DETAIL_PAGE = 30;
+const ICON_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+const ICON_COLLAPSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+
+/** 已加载订单缓存：目标换了就重置；底层订单集更新（lastSuccessAt 变）就换成新的前 N 条 */
+function syncDetailRows(v) {
+  const sig = `${v.id}|${v.lastSuccessAt || 0}`;
+  const top = (v.snapshot && v.snapshot.top) || [];
+  const st = S.detailOrders;
+  if (st.id !== v.id) {
+    S.detailOrders = {
+      id: v.id,
+      sig,
+      rows: top,
+      total: (v.snapshot && v.snapshot.totalEligible) || 0,
+      loading: false,
+    };
+    S.detailWant = 0;
+  } else if (st.sig !== sig) {
+    st.sig = sig;
+    st.rows = top;
+    st.total = (v.snapshot && v.snapshot.totalEligible) || st.total;
+    if (S.detailWant > st.rows.length) loadMoreOrders(v, S.detailWant);
+  }
+  return S.detailOrders;
+}
+
+/** 量一次可用高度，算出能塞几行。返回 null 表示现在量不了（隐藏 / 太矮） */
+function detailMetrics() {
+  const pane = $('#pane-detail');
+  const body = $('#orders-body');
+  if (!pane || !body || !pane.classList.contains('active')) return null;
+  if (!S.detailFit) return null;
+  const thead = body.querySelector('thead');
+  const row = body.querySelector('tbody tr');
+  const H = body.clientHeight;
+  if (!H || H < 80) return null;
+  const rowH = (row && row.getBoundingClientRect().height) || S.detailRowH || 37;
+  const headH = (thead && thead.getBoundingClientRect().height) || 32;
+  // 减 1px 安全量：clientHeight 取整、行高可能是 36.5，不减会溢出半像素顶出滚动条
+  const rows = Math.max(1, Math.floor((H - headH - 1) / rowH));
+  return { rows, rowH };
+}
+
+/** 行数跟着可用高度走；只在真的变了才重绘 tbody，避免轮询抖动 */
+function syncDetailFit(force) {
+  const pane = $('#pane-detail');
+  if (!pane || S.tab !== 'detail') return;
+  const m = detailMetrics();
+  if (!m) {
+    // 矮到塞不下 3 行 → 退回「块布局 + 页面滚动」，行数交给 CSS 自然撑开
+    if (!S.detailFit) {
+      S.detailFit = true;
+      pane.classList.remove('no-fit');
+      paintOrdersBody();
+    }
+    return;
+  }
+  if (m.rows < 3) {
+    S.detailFit = false;
+    pane.classList.add('no-fit');
+    S.detailRows = 10;
+    paintOrdersBody();
+    return;
+  }
+  if (!S.detailFit) {
+    S.detailFit = true;
+    pane.classList.remove('no-fit');
+  }
+  S.detailRowH = m.rowH;
+  if (!force && m.rows === S.detailRows) return;
+  S.detailRows = m.rows;
+  paintOrdersBody();
+}
+
+/** 要显示多少行：拟合行数与用户「显示更多」取大，再由已加载条数封顶 */
+function detailShownCount(v) {
+  const st = S.detailOrders;
+  const fit = S.detailFit ? S.detailRows : 10;
+  const want = Math.max(fit, S.detailWant || 0);
+  return Math.max(0, Math.min(st.rows.length, want));
+}
+
+function paintOrdersBody() {
+  const v = selectedView();
+  if (!v) return;
+  const body = $('#orders-body');
+  if (!body) return;
+  const st = S.detailOrders;
+  const rows = st.rows.slice(0, detailShownCount(v));
+  body.innerHTML = ordersTable(v.snapshot || {}, v.target, rows);
+  paintOrdersFoot(v, rows.length);
+}
+
+function paintOrdersFoot(v, shown) {
+  const foot = $('#orders-foot');
+  if (!foot) return;
+  const st = S.detailOrders;
+  const en = isEN();
+  if (!st.total) {
+    foot.innerHTML = '';
+    return;
+  }
+  if (st.loading) {
+    foot.innerHTML = `<span class="spin"></span><span class="note">${en ? 'Loading…' : '加载中…'}</span>`;
+    return;
+  }
+  const shownN = shown == null ? detailShownCount(v) : shown;
+  const more = shownN < st.total;
+  foot.innerHTML = `
+    ${more ? `<button type="button" class="btn sm ghost" id="btn-orders-more">${en ? 'Show more' : '显示更多'}</button>` : `<span class="note">${en ? 'All shown' : '已显示全部'}</span>`}
+    <span class="note">${shownN} / ${st.total} 条</span>`;
+}
+
+/** 从主进程的 rawCache 里再取一批（零 HTTP） */
+async function loadMoreOrders(v, want) {
+  const st = S.detailOrders;
+  if (!v || st.loading) return;
+  const limit = Math.min(200, Math.max(DETAIL_PAGE, Number(want) || st.rows.length + DETAIL_PAGE));
+  st.loading = true;
+  paintOrdersFoot(v);
+  try {
+    const r = await api.ordersPage(v.id, { offset: 0, limit });
+    if (S.detailOrders !== st) return; // 期间换了目标，丢弃
+    st.rows = r.rows || [];
+    st.total = r.total || 0;
+    S.detailWant = st.rows.length;
+  } catch (e) {
+    toast(isEN() ? 'Load failed' : '加载失败', e.message, 'err');
+  } finally {
+    st.loading = false;
+    paintOrdersBody();
+  }
+}
+
+/** 展开 / 收起：只动 .detail-top 的高度，面板靠 flex 自然吃掉腾出来的空间 */
+function toggleOrdersExpand(v) {
+  const pane = $('#pane-detail');
+  const top = $('#detail-top');
+  if (!pane || !top) return;
+  const willExpand = !pane.classList.contains('is-expanded');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduce) {
+    applyOrdersExpanded(pane, top, willExpand);
+    return;
+  }
+
+  // 量起点：展开时是当前自然高度，收起时先临时放开量一次
+  pane.classList.remove('stagger');
+  const from = top.getBoundingClientRect().height;
+  top.style.overflow = 'hidden';
+  top.style.transition = 'none';
+  top.style.height = `${from}px`;
+  void top.offsetHeight;
+
+  if (willExpand) {
+    pane.classList.add('is-expanded');
+    top.inert = true;
+  }
+
+  let to = 0;
+  if (!willExpand) {
+    // 收起：目标高度 = 自然高度（把类摘掉前先量）
+    top.style.height = 'auto';
+    to = top.offsetHeight;
+    top.style.height = `${from}px`;
+    void top.offsetHeight;
+  }
+
+  S.detailAnimating = true;
+  top.style.transition = 'height var(--dur-lift) var(--ease), opacity var(--dur-fast) linear';
+  top.style.opacity = willExpand ? '0' : '1';
+  top.style.height = `${to}px`;
+
+  const finish = () => {
+    top.removeEventListener('transitionend', onEnd);
+    top.style.transition = '';
+    top.style.height = '';
+    top.style.overflow = '';
+    top.style.opacity = '';
+    if (willExpand) {
+      pane.classList.add('is-expanded');
+      top.inert = true;
+    } else {
+      pane.classList.remove('is-expanded');
+      top.inert = false;
+    }
+    S.ordersExpand = { id: v && v.id, on: willExpand };
+    const btn = $('#btn-orders-expand');
+    if (btn) {
+      const label = willExpand ? '收起挂单' : '展开挂单';
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    }
+    S.detailAnimating = false;
+    syncDetailFit(true);
+    if (S.detailRenderQueued) {
+      S.detailRenderQueued = false;
+      renderDetail();
+    }
+  };
+  const onEnd = (e) => {
+    if (e.target !== top || e.propertyName !== 'height') return;
+    finish();
+  };
+  top.addEventListener('transitionend', onEnd);
+  // 兜底：动画被意外打断时也要收尾
+  setTimeout(() => {
+    if (S.detailAnimating) finish();
+  }, 500);
+}
+
+function applyOrdersExpanded(pane, top, expand) {
+  pane.classList.toggle('is-expanded', expand);
+  top.style.height = expand ? '0px' : '';
+  top.style.overflow = expand ? 'hidden' : '';
+  top.style.opacity = expand ? '0' : '';
+  top.inert = expand;
+  S.ordersExpand = { id: S.selectedId, on: expand };
+  syncDetailFit(true);
 }
 
 /** 简单分位：数组里有多少比例 ≤ x（渲染层用，core 侧的完整版在 domain/stats.js） */
@@ -1060,8 +1405,8 @@ function attrName(slug) {
   return isEN() ? (a.en || a.zh || slug) : (a.zh || a.en || slug);
 }
 
-function ordersTable(snap, t) {
-  const rows = snap.top || [];
+function ordersTable(snap, t, rowsIn) {
+  const rows = rowsIn || snap.top || [];
   if (!rows.length) {
     return '<div class="empty compact"><p>当前没有符合筛选条件的挂单</p></div>';
   }
@@ -1080,10 +1425,12 @@ function ordersTable(snap, t) {
       </tr>`).join('')}</tbody>
     </table>`;
   }
+  const ranked = isRankableItem(t);
   return `<table class="grid">
-    <thead><tr><th>价格</th><th>数量</th><th>卖家</th><th>状态</th><th>信誉</th><th>更新</th><th></th></tr></thead>
+    <thead><tr><th>价格</th>${ranked ? '<th>等级</th>' : ''}<th>数量</th><th>卖家</th><th>状态</th><th>信誉</th><th>更新</th><th></th></tr></thead>
     <tbody>${rows.map((o) => `<tr>
       <td class="price num">${p(o.platinum)}</td>
+      ${ranked ? `<td class="num ${RELIC_KEYS.includes(o.subtype) ? 'goldish' : ''}">${esc(rankLabel(o))}</td>` : ''}
       <td class="num">${o.quantity}${o.perTrade ? `<span class="muted"> /${o.perTrade}</span>` : ''}</td>
       <td>${esc(o.user.name)}</td>
       <td><span class="status-dot ${esc(o.user.status)}"></span>${esc(statusText[o.user.status] || o.user.status)}</td>
@@ -1104,11 +1451,30 @@ function bindDetail(v) {
       if (a && a.order) showAllBest(a.order, v.target);
       return;
     }
+    if (e.target.closest('#btn-orders-expand')) {
+      toggleOrdersExpand(v);
+      return;
+    }
+    if (e.target.closest('#btn-orders-more')) {
+      loadMoreOrders(v);
+      return;
+    }
     const btn = e.target.closest('.copy-row');
     if (!btn) return;
-    const order = (v.snapshot?.top || []).find((o) => o.id === btn.dataset.oid);
+    // 第一页来自 snapshot.top，之后的行来自 ordersPage：两边都要查，否则第二页复制静默失效
+    const order = (S.detailOrders.rows || []).concat(v.snapshot?.top || []).find((o) => o.id === btn.dataset.oid);
     if (order) copyWhisper(order, v.target);
   };
+
+  // 展开态下滑到底自动加载（覆盖式赋值，和 onclick 同一套防叠加约定）
+  const body = $('#orders-body', pane);
+  if (body) {
+    body.onscroll = () => {
+      if (!pane.classList.contains('is-expanded')) return;
+      if (body.scrollTop + body.clientHeight < body.scrollHeight - 24) return;
+      loadMoreOrders(v);
+    };
+  }
   const enabled = $('#tg-enabled', pane);
   if (enabled) {
     enabled.addEventListener('change', async () => {
@@ -2011,6 +2377,9 @@ function switchTab(tab) {
   renderTabs();
   if (tab === 'settings') renderSettings();
   if (tab === 'diag') renderDiagPane();
+  if (tab === 'quick') renderQuick();
+  // 切回详情时 pane 刚恢复可见，之前测不到高度，强制重算一次
+  if (tab === 'detail') requestAnimationFrame(() => syncDetailFit(true));
 }
 
 async function togglePause() {
@@ -2039,6 +2408,388 @@ async function checkAll() {
   }
 }
 
+// ---------------- render: quick ----------------
+/**
+ * 快速查询：物品（全量订单） + 紫卡（按武器，接口上限 100 条）。
+ * 优先级最高（core 侧 priority 1），所以这里必须防抖 + 在飞去重 + 按钮节流，
+ * 否则连点会把限速队列占满、拖慢监控。
+ */
+function quickShellHtml() {
+  return `
+    <div class="quick-head">
+      <div class="quick-row">
+        <input type="text" id="q-search" class="flex1" placeholder="搜索物品或紫卡武器（支持中英文、别名）" autocomplete="off"/>
+        <button class="btn" id="q-refresh">刷新</button>
+      </div>
+      <div id="q-results" class="result-list hidden"></div>
+      <div class="quick-row" id="q-bar"></div>
+    </div>
+    <div class="panel quick-panel">
+      <div class="panel-head">
+        <span id="q-title">全部订单</span>
+        <span class="note" id="q-note"></span>
+      </div>
+      <div class="panel-body flush" id="q-table"></div>
+    </div>`;
+}
+
+function renderQuick() {
+  const pane = $('#pane-quick');
+  if (!pane) return;
+  if (!pane.dataset.init) {
+    pane.innerHTML = quickShellHtml();
+    pane.dataset.init = '1';
+    bindQuick();
+  }
+  paintQuickResults();
+  paintQuickHead();
+  paintQuickTable();
+}
+
+let quickTimer = 0;
+function bindQuick() {
+  const input = $('#q-search');
+  if (input) {
+    input.addEventListener('input', () => {
+      clearTimeout(quickTimer);
+      const q = input.value;
+      quickTimer = setTimeout(() => quickSearch(q), 220);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { clearTimeout(quickTimer); quickSearch(input.value); }
+    });
+  }
+
+  const results = $('#q-results');
+  if (results) {
+    results.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-qidx]');
+      if (!row) return;
+      const kind = row.dataset.qkind;
+      const list = kind === 'weapon' ? S.quick.weapons : S.quick.results;
+      const c = list[Number(row.dataset.qidx)];
+      if (c) quickSelect(Object.assign({}, c, { qkind: kind }));
+    });
+    results.addEventListener('error', (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== 'IMG') return;
+      const fb = img.dataset.fallback || PLACEHOLDER_ICON;
+      if (img.dataset.failed !== '1') { img.dataset.failed = '1'; img.src = fb; return; }
+      img.style.visibility = 'hidden';
+    }, true);
+  }
+
+  const refresh = $('#q-refresh');
+  if (refresh) {
+    refresh.addEventListener('click', () => {
+      if (!S.quick.selected || refresh.disabled) return;
+      refresh.disabled = true;
+      Promise.resolve(quickLoad(true)).finally(() => setTimeout(() => { refresh.disabled = false; }, 600));
+    });
+  }
+
+  const bar = $('#q-bar');
+  if (bar) {
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-qv]');
+      if (!b) return;
+      const key = b.dataset.qk;
+      S.quick[key] = b.dataset.qv;
+      if (key === 'filter' || key === 'localSort') {
+        paintQuickHead();
+        paintQuickTable();
+        return;
+      }
+      // 会改变接口参数的：重新取数（TTL 内命中缓存就是毫秒级）
+      paintQuickHead();
+      quickLoad(false);
+    });
+    bar.addEventListener('change', (e) => {
+      const sel = e.target.closest('#q-polarity');
+      if (!sel) return;
+      S.quick.polarity = sel.value;
+      quickLoad(false);
+    });
+  }
+
+  const table = $('#q-table');
+  if (table) {
+    table.addEventListener('click', async (e) => {
+      const more = e.target.closest('#q-more');
+      if (more) {
+        S.quick.shown += 200;
+        paintQuickTable();
+        return;
+      }
+      const btn = e.target.closest('.q-copy');
+      if (!btn) return;
+      const o = quickRowById(btn.dataset.qoid);
+      if (o) copyWhisper(o, quickPseudoTarget());
+    });
+  }
+}
+
+async function quickSearch(q) {
+  const seq = ++S.quick.seq;
+  S.quick.query = q || '';
+  if (!q || !q.trim()) {
+    S.quick.results = [];
+    S.quick.weapons = [];
+    paintQuickResults();
+    return;
+  }
+  const results = $('#q-results');
+  if (results) results.classList.remove('hidden');
+  try {
+    const [items, weapons] = await Promise.all([
+      api.searchItems(q).catch(() => null),
+      api.searchWeapons(q).catch(() => null),
+    ]);
+    if (seq !== S.quick.seq) return; // 有更新的输入，丢弃这次
+    S.quick.results = (items && items.candidates) || [];
+    S.quick.weapons = ((weapons && weapons.candidates) || []).slice(0, 6);
+    paintQuickResults();
+  } catch (e) {
+    if (seq !== S.quick.seq) return;
+    S.quick.results = [];
+    S.quick.weapons = [];
+    paintQuickResults();
+  }
+}
+
+function paintQuickResults() {
+  const box = $('#q-results');
+  if (!box) return;
+  const en = isEN();
+  const row = (c, i, kind) => {
+    const title = pickName(c.zh, c.en) || c.slug;
+    const sub = `${c.en || ''}${c.slug ? ` · ${c.slug}` : ''}`;
+    return `<div class="result" data-qidx="${i}" data-qkind="${kind}">
+      <img src="${esc(c.thumb || PLACEHOLDER_ICON)}" data-fallback="${PLACEHOLDER_ICON}" alt=""/>
+      <div class="result-main"><b>${esc(title)}</b><span>${esc(sub)}</span></div>
+      <span class="score">${Math.round(c.score || 0)}</span>
+    </div>`;
+  };
+  const parts = [];
+  if (S.quick.results.length) {
+    parts.push(`<div class="result-group">${en ? 'Items' : '物品'}</div>`);
+    parts.push(S.quick.results.map((c, i) => row(c, i, 'item')).join(''));
+  }
+  if (S.quick.weapons.length) {
+    parts.push(`<div class="result-group">${en ? 'Riven weapons' : '紫卡武器'}</div>`);
+    parts.push(S.quick.weapons.map((c, i) => row(c, i, 'weapon')).join(''));
+  }
+  if (!parts.length) {
+    box.innerHTML = `<div class="result-empty">${S.quick.query ? (en ? 'No matches' : '没有匹配项') : (en ? 'Type to search' : '输入关键词开始搜索')}</div>`;
+  } else {
+    box.innerHTML = parts.join('');
+  }
+  // 有候选才展开；选完之后自动收起，别在页面上留一条空提示
+  box.classList.toggle('hidden', !(S.quick.results.length || S.quick.weapons.length));
+}
+
+function paintQuickHead() {
+  const bar = $('#q-bar');
+  if (!bar) return;
+  const en = isEN();
+  const q = S.quick;
+  const d = q.data || {};
+  if (!q.selected) {
+    bar.innerHTML = '';
+    return;
+  }
+  if (q.mode === 'auction') {
+    bar.innerHTML = `
+      <div class="seg compact" id="q-mode">
+        <button type="button" data-qk="auctionMode" data-qv="buyout" class="${q.auctionMode !== 'bid' ? 'on' : ''}">${en ? 'Buyout' : '一口价'}</button>
+        <button type="button" data-qk="auctionMode" data-qv="bid" class="${q.auctionMode === 'bid' ? 'on' : ''}">${en ? 'Bid' : '当前竞价'}</button>
+      </div>
+      <select id="q-polarity" title="${en ? 'Polarity' : '极性'}">
+        <option value="">${en ? 'Any polarity' : '极性不限'}</option>
+        ${['madurai', 'vazarin', 'naramon', 'zenurik', 'umbra', 'penjara', 'unairu'].map((x) => `<option value="${x}" ${q.polarity === x ? 'selected' : ''}>${x}</option>`).join('')}
+      </select>
+      <div class="seg compact" id="q-sort">
+        <button type="button" data-qk="sortBy" data-qv="price_asc" class="${q.sortBy === 'price_asc' ? 'on' : ''}">${en ? 'Price ↑' : '价格 ↑'}</button>
+        <button type="button" data-qk="sortBy" data-qv="price_desc" class="${q.sortBy === 'price_desc' ? 'on' : ''}">${en ? 'Price ↓' : '价格 ↓'}</button>
+      </div>
+      <div class="seg compact" id="q-localsort">
+        <button type="button" data-qk="localSort" data-qv="price" class="${q.localSort === 'price' ? 'on' : ''}">${en ? 'Default' : '默认'}</button>
+        <button type="button" data-qk="localSort" data-qv="rerolls" class="${q.localSort === 'rerolls' ? 'on' : ''}">${en ? 'Rolls' : '洗练'}</button>
+        <button type="button" data-qk="localSort" data-qv="mastery" class="${q.localSort === 'mastery' ? 'on' : ''}">${en ? 'MR' : '段位'}</button>
+      </div>
+      <span class="note">${en ? `Up to ${d.total || 0} of 100` : `最多 100 条 · 当前 ${d.total || 0}`}</span>`;
+  } else {
+    bar.innerHTML = `
+      <div class="seg compact" id="q-filter">
+        <button type="button" data-qk="filter" data-qv="sell" class="${q.filter === 'sell' ? 'on' : ''}">${en ? `Sell ${d.sellCount || 0}` : `出售 ${d.sellCount || 0}`}</button>
+        <button type="button" data-qk="filter" data-qv="buy" class="${q.filter === 'buy' ? 'on' : ''}">${en ? `Buy ${d.buyCount || 0}` : `收购 ${d.buyCount || 0}`}</button>
+        <button type="button" data-qk="filter" data-qv="all" class="${q.filter === 'all' ? 'on' : ''}">${en ? 'All' : '全部'}</button>
+      </div>
+      ${q.data ? `<span class="note">${d.fromCache ? (en ? `cached ${d.ageSec || 0}s ago` : `缓存于 ${d.ageSec || 0} 秒前`) : (d.source === 'monitor' ? (en ? 'reused from monitor' : '复用监控缓存') : (en ? 'just updated' : '刚刚更新'))}</span>` : ''}`;
+  }
+  syncAllSegInk(false);
+}
+
+function quickPseudoTarget() {
+  const c = S.quick.selected;
+  if (!c) return { kind: 'market' };
+  if (S.quick.mode === 'auction') {
+    return { kind: 'auction', weaponSlug: c.slug, nameZh: c.zh, nameEn: c.en };
+  }
+  return {
+    kind: 'market',
+    slug: c.slug,
+    nameZh: c.zh,
+    nameEn: c.en,
+    tags: c.tags || [],
+    maxRank: c.maxRank ?? null,
+  };
+}
+
+function quickRowById(id) {
+  const d = S.quick.data;
+  if (!d) return null;
+  if (S.quick.mode === 'auction') return (d.rows || []).find((o) => o.id === id) || null;
+  return (d.sell || []).concat(d.buy || []).find((o) => o.id === id) || null;
+}
+
+function paintQuickTable() {
+  const box = $('#q-table');
+  const title = $('#q-title');
+  const note = $('#q-note');
+  if (!box) return;
+  const en = isEN();
+  const q = S.quick;
+
+  if (!q.selected) {
+    if (title) title.textContent = en ? 'Search an item to begin' : '搜索一个物品开始';
+    if (note) note.textContent = '';
+    box.innerHTML = `<div class="empty compact"><p>${en ? 'Pick an item or a riven weapon above, then all of its orders show up here.' : '在上面选一个物品或紫卡武器，这里会列出它的全部订单。'}</p></div>`;
+    return;
+  }
+  if (title) title.textContent = pickName(q.selected.zh, q.selected.en) || q.selected.slug;
+
+  if (q.loading && !q.data) {
+    if (note) note.textContent = en ? 'Loading…' : '加载中…';
+    box.innerHTML = `<div class="empty compact"><span class="spin"></span>${en ? 'Fetching orders…' : '正在取数…'}</div>`;
+    return;
+  }
+  if (q.error) {
+    if (note) note.textContent = '';
+    box.innerHTML = `<div class="empty compact"><p>${esc(q.error)}</p></div>`;
+    return;
+  }
+  const d = q.data;
+  if (!d) {
+    box.innerHTML = `<div class="empty compact"><p>${en ? 'No data yet' : '暂无数据'}</p></div>`;
+    return;
+  }
+
+  if (q.mode === 'auction') {
+    let rows = (d.rows || []).slice();
+    if (q.localSort === 'rerolls') rows.sort((a, b) => (b.reRolls ?? -1) - (a.reRolls ?? -1));
+    else if (q.localSort === 'mastery') rows.sort((a, b) => (a.mastery ?? 99) - (b.mastery ?? 99));
+    if (note) {
+      note.textContent = en
+        ? 'Capped at 100 by the API · 1p bait listings are not filtered out'
+        : '接口上限 100 条 · 与监控口径一致，不裁剪 1p 钓鱼单';
+    }
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty compact"><p>${en ? 'No auctions match' : '没有符合条件的拍卖'}</p></div>`;
+      return;
+    }
+    box.innerHTML = `<table class="grid">
+      <thead><tr><th>${en ? 'Price' : '价格'}</th><th>${en ? 'Stats' : '词条'}</th><th>${en ? 'Rolls' : '洗练'}</th><th>${en ? 'MR' : '段位'}</th><th>${en ? 'Seller' : '卖家'}</th><th>${en ? 'Status' : '状态'}</th><th>${en ? 'Listed' : '上架'}</th><th></th></tr></thead>
+      <tbody>${rows.map((o) => `<tr>
+        <td class="price num ${o.platinum < 5 ? 'goldish' : ''}">${p(o.platinum)}${o.platinum < 5 ? '<span class="pill warn" style="margin-left:6px">?</span>' : ''}</td>
+        <td class="cell-sub">${(o.attributes || []).map((a) => `${a.value > 0 ? '+' : ''}${a.value}% ${esc(attrName(a.url_name))}`).join('<br/>') || '--'}</td>
+        <td class="num">${o.reRolls ?? '--'}</td>
+        <td class="num">${o.mastery ?? '--'}</td>
+        <td><span class="status-dot ${esc(o.user.status)}"></span>${esc(o.user.name)}</td>
+        <td class="note">${esc(o.user.status === 'ingame' ? (en ? 'in game' : '游戏中') : o.user.status === 'online' ? (en ? 'online' : '在线') : (en ? 'offline' : '离线'))}</td>
+        <td class="note">${o.created ? esc(ago(Date.parse(o.created))) : '--'}</td>
+        <td><button class="btn sm ghost q-copy" data-qoid="${esc(o.id)}">${en ? 'Copy' : '复制'}</button></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+    return;
+  }
+
+  let rows;
+  if (q.filter === 'buy') rows = (d.buy || []).slice();
+  else if (q.filter === 'sell') rows = (d.sell || []).slice();
+  else rows = (d.sell || []).concat(d.buy || []);
+  if (note) note.textContent = en ? `${rows.length} orders` : `${rows.length} 条挂单`;
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty compact"><p>${en ? 'No orders' : '没有挂单'}</p></div>`;
+    return;
+  }
+  const shown = rows.slice(0, q.shown);
+  const ranked = isRankableItem(quickPseudoTarget());
+  const more = rows.length > shown.length;
+  box.innerHTML = `<table class="grid">
+    <thead><tr><th>${en ? 'Side' : '方向'}</th><th>${en ? 'Price' : '价格'}</th>${ranked ? `<th>${en ? 'Rank' : '等级'}</th>` : ''}<th>${en ? 'Qty' : '数量'}</th><th>${en ? 'Seller' : '卖家'}</th><th>${en ? 'Status' : '状态'}</th><th>${en ? 'Rep' : '信誉'}</th><th>${en ? 'Updated' : '更新'}</th><th></th></tr></thead>
+    <tbody>${shown.map((o) => `<tr>
+      <td class="note">${o.type === 'sell' ? (en ? 'sell' : '出售') : (en ? 'buy' : '收购')}</td>
+      <td class="price num">${p(o.platinum)}</td>
+      ${ranked ? `<td class="num ${RELIC_KEYS.includes(o.subtype) ? 'goldish' : ''}">${esc(rankLabel(o))}</td>` : ''}
+      <td class="num">${o.quantity ?? '--'}</td>
+      <td>${esc(o.user.name)}</td>
+      <td><span class="status-dot ${esc(o.user.status)}"></span>${esc(o.user.status === 'ingame' ? (en ? 'in game' : '游戏中') : o.user.status === 'online' ? (en ? 'online' : '在线') : (en ? 'offline' : '离线'))}</td>
+      <td class="num muted">${o.user.reputation ?? '--'}</td>
+      <td class="note">${o.updatedAt ? esc(ago(Date.parse(o.updatedAt))) : '--'}</td>
+      <td><button class="btn sm ghost q-copy" data-qoid="${esc(o.id)}">${en ? 'Copy' : '复制'}</button></td>
+    </tr>`).join('')}</tbody>
+  </table>
+  ${more ? `<div class="panel-foot"><button class="btn sm ghost" id="q-more">${en ? 'Show more' : '显示更多'}</button><span class="note">${shown.length} / ${rows.length}</span></div>` : ''}`;
+}
+
+async function quickSelect(c) {
+  S.quick.selected = c;
+  S.quick.mode = c.qkind === 'weapon' ? 'auction' : 'market';
+  S.quick.data = null;
+  S.quick.error = null;
+  S.quick.shown = 200;
+  S.quick.results = [];
+  S.quick.weapons = [];
+  S.quick.query = '';
+  const box = $('#q-results');
+  if (box) box.classList.add('hidden');
+  const input = $('#q-search');
+  if (input) input.value = pickName(c.zh, c.en) || c.slug;
+  paintQuickResults();
+  paintQuickHead();
+  paintQuickTable();
+  await quickLoad(false);
+}
+
+async function quickLoad(force) {
+  const c = S.quick.selected;
+  if (!c) return;
+  S.quick.loading = true;
+  paintQuickTable();
+  try {
+    const d = S.quick.mode === 'auction'
+      ? await api.quickAuctions(c.slug, {
+        force,
+        mode: S.quick.auctionMode,
+        polarity: S.quick.polarity,
+        sortBy: S.quick.sortBy,
+      })
+      : await api.quickOrders(c.slug, { force });
+    if (S.quick.selected !== c) return;
+    S.quick.data = d;
+    S.quick.error = null;
+  } catch (e) {
+    if (S.quick.selected !== c) return;
+    S.quick.error = e.message;
+    S.quick.data = null;
+  } finally {
+    S.quick.loading = false;
+  }
+  paintQuickHead();
+  paintQuickTable();
+}
+
 // ---------------- add / edit modal ----------------
 function openAddModal(existing) {
   if (!S.attrs || !S.attrs.length) {
@@ -2061,6 +2812,9 @@ function openAddModal(existing) {
         en: t.nameEn,
         zh: t.nameZh,
         weaponSlug: t.weaponSlug,
+        tags: t.tags || [],
+        maxRank: t.maxRank ?? null,
+        subtypes: t.subtypes || [],
         isExisting: true,
       }
     : null;
@@ -2203,15 +2957,48 @@ async function loadRecommend(c) {
   }
 }
 
+/**
+ * 等级 / 精炼控件。
+ * 遗物用精炼四档（intact/exceptional/flawless/radiant），mod 与赋能用 0..maxRank。
+ * 普通武器、战甲、套装没有等级，直接不渲染。
+ */
+function rankFieldHtml(sel, f) {
+  if (!sel) return '';
+  const tags = sel.tags || [];
+  if (tags.includes('relic') || (sel.subtypes || []).some((s) => RELIC_KEYS.includes(s))) {
+    return `<div class="field">
+      <label>${isEN() ? 'Refinement' : '精炼等级'}</label>
+      <select id="f-subtype">
+        <option value="">${isEN() ? 'Any' : '不限'}</option>
+        ${RELIC_KEYS.map((k) => `<option value="${k}" ${f.subtypeFilter === k ? 'selected' : ''}>${esc(relicLabel(k))}</option>`).join('')}
+      </select>
+      <div class="hint">只统计该精炼等级的遗物挂单；不同精炼价差很大</div>
+    </div>`;
+  }
+  if (sel.maxRank != null) {
+    const max = Math.max(0, Math.trunc(Number(sel.maxRank)) || 0);
+    const list = Array.from({ length: max + 1 }, (_, i) => i);
+    return `<div class="field">
+      <label>${isEN() ? 'Rank' : '等级'}</label>
+      <select id="f-rank">
+        <option value="">${isEN() ? 'Any' : '不限'}</option>
+        ${list.map((i) => `<option value="${i}" ${Number(f.rankFilter) === i ? 'selected' : ''}>${i}${i === max && max > 0 ? (isEN() ? ' (max)' : '（满级）') : ''}</option>`).join('')}
+      </select>
+      <div class="hint">只统计该等级的挂单；满级通常最贵，低级便宜但需要自己升级</div>
+    </div>`;
+  }
+  return '';
+}
+
 function renderPartsBlock() {
   const m = S.modal;
   if (!m || m.kind !== 'market' || !m.parts || !m.parts.length) return '';
   return `<div class="field" id="m-parts">
     <label>这套装包含以下散件（点一下即可切换监控对象）</label>
     <div class="chip-box" style="max-height:96px">
-      ${m.parts.map((pt) => `<button type="button" class="pill" data-part="${esc(pt.slug)}">${esc(pickName(pt.zh, pt.en))}</button>`).join('')}
+      ${m.parts.map((pt) => `<button type="button" class="pill" data-part="${esc(pt.slug)}">${esc(pickName(pt.zh, pt.en))}${Number(pt.need) > 1 ? `<span class="muted"> ×${pt.need}</span>` : ''}</button>`).join('')}
     </div>
-    <div class="hint">只缺一两件时，单买散件通常比买整套便宜</div>
+    <div class="hint">只缺一两件时，单买散件通常比买整套便宜；标 ×N 的部件每套需要 N 个</div>
   </div>`;
 }
 
@@ -2238,6 +3025,9 @@ function defaultForm(kind) {
     polarity: '',
     maxReRolls: '',
     maxMastery: '',
+    // 等级 / 精炼筛选：null = 不限
+    rankFilter: null,
+    subtypeFilter: null,
     enabled: true,
   };
 }
@@ -2805,6 +3595,7 @@ function renderRuleForm() {
           </div>
         </div>
         ${common}
+        ${rankFieldHtml(sel, f)}
         <div class="field">
           <label>最小挂单数量</label>
           <input type="number" id="f-minqty" min="1" max="99" value="${f.minQuantity || 1}"/>
@@ -2976,6 +3767,10 @@ function syncForm() {
   set('maxMastery', num('#f-mastery'));
   const pol = $('#f-polarity');
   if (pol) f.polarity = pol.value;
+  const rankSel = $('#f-rank');
+  if (rankSel) f.rankFilter = rankSel.value === '' ? null : Number(rankSel.value);
+  const subSel = $('#f-subtype');
+  if (subSel) f.subtypeFilter = subSel.value || null;
   const en = $('#f-enabled');
   if (en) f.enabled = en.checked;
 }
@@ -3001,6 +3796,11 @@ function collectForm() {
       itemId: m.selected.id,
       nameEn: m.selected.en,
       nameZh: m.selected.zh,
+      tags: m.selected.tags || [],
+      maxRank: m.selected.maxRank ?? null,
+      subtypes: m.selected.subtypes || [],
+      rankFilter: f.rankFilter === '' || f.rankFilter == null ? null : Number(f.rankFilter),
+      subtypeFilter: f.subtypeFilter || null,
       direction: f.direction || 'buy',
       minQuantity: Number(f.minQuantity) || 1,
     };

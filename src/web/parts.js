@@ -84,21 +84,31 @@
       <tbody>${rows}</tbody></table>`;
   }
 
+  const RELIC_KEYS = ['intact', 'exceptional', 'flawless', 'radiant'];
+  const RELIC_ZH = { intact: '完好', exceptional: '卓越', flawless: '无瑕', radiant: '光辉' };
+  const RELIC_EN = { intact: 'Intact', exceptional: 'Exceptional', flawless: 'Flawless', radiant: 'Radiant' };
+
   function rowsHtml(data) {
     return (data.parts || []).map((p, i) => {
       const name = isEN() ? (p.en || p.zh) : (p.zh || p.en);
+      const need = Math.max(1, Number(p.need) || 1);
+      const badge = need > 1 ? `<span class="pill gold" style="margin-left:6px">×${need}</span>` : '';
       if (p.error || p.bestPrice == null) {
         return `<tr class="filled">
-          <td class="part-name">${esc(name)}</td>
+          <td class="part-name">${esc(name)}${badge}</td>
           <td colspan="4" class="note">${L('暂无游戏中的挂单', 'no in-game listings')}</td>
           <td></td>
         </tr>`;
       }
       const o = (p.top && p.top[0]) || {};
       const u = o.user || {};
+      const total = p.lineTotal != null ? p.lineTotal : p.bestPrice * need;
+      const sub = need > 1
+        ? `<span class="cell-sub">×${need} = ${total}p</span>`
+        : '';
       return `<tr class="filled" style="animation-delay:${i * 20}ms">
-        <td class="part-name">${esc(name)}</td>
-        <td class="price num">${p.bestPrice}p</td>
+        <td class="part-name">${esc(name)}${p.isBaseSet ? `<span class="pill" style="margin-left:6px">${L('基础套装', 'base set')}</span>` : ''}${badge}</td>
+        <td class="price num">${p.bestPrice}p${sub}</td>
         <td>${esc(u.name || '--')}</td>
         <td><span class="status-dot ${esc(u.status || 'offline')}"></span>${esc(statusLabel(u.status))}</td>
         <td class="note">${o.updatedAt ? esc(ago(Date.parse(o.updatedAt))) : '--'}</td>
@@ -120,6 +130,9 @@
           : `<b class="gold">${L(`买整套省 ${t.diff}p`, `Set cheaper by ${t.diff}p`)}</b>`
       );
     }
+    if (t.multiplied && t.rawSum != null) {
+      bits.push(`<span class="muted">${L(`已按件数乘算（单价相加为 ${t.rawSum}p）`, `multiplied by needed copies (raw sum ${t.rawSum}p)`)}</span>`);
+    }
     if (t.missing) bits.push(L(`缺 ${t.missing} 件数据`, `${t.missing} missing`));
     return bits.join(' · ');
   }
@@ -129,6 +142,16 @@
     if (data.reason === 'not-a-set') {
       $('#p-summary').textContent = '';
       $('#p-table').innerHTML = `<div class="empty compact"><p>${L('这个物品不是套装，没有散件可对比', 'This item is not a set — nothing to compare')}</p></div>`;
+      $('#p-sub').textContent = '';
+      return;
+    }
+    if (data.reason === 'recipe-incomplete') {
+      // 由「2 把基础武器」合成、又推导不出基础套装的武器：宁可不给数字，也不输出低估的合计
+      $('#p-summary').textContent = '';
+      $('#p-table').innerHTML = `<div class="empty compact"><p>${L(
+        '这套武器由 2 把基础武器合成，官方数据里没有这条配方，按部件价推算会严重低估成本。请直接看整套价。',
+        'This weapon is built from two base weapons, a recipe the API does not model — a parts total would badly understate the cost. Use the set price instead.'
+      )}</p></div>`;
       $('#p-sub').textContent = '';
       return;
     }
@@ -148,11 +171,17 @@
       : L('刚刚更新', 'just updated');
   }
 
-  /** 私聊文案跟随对方语言（与主窗口 whisperLangFor 同一套判定） */
+  /** 私聊文案跟随对方语言（与主窗口 buildWhisper 同一套判定） */
   function buildWhisper(part, order) {
     const zh = String((order.user && order.user.locale) || '').toLowerCase().startsWith('zh');
     const user = (order.user && order.user.name) || '';
-    const name = zh ? (part.zh || part.en) : (part.en || part.zh);
+    let name = zh ? (part.zh || part.en) : (part.en || part.zh);
+    // 散件也可能是 mod / 遗物：等级与精炼等级必须带上，否则对方不知道你要哪个版本
+    if (RELIC_KEYS.includes(order.subtype)) {
+      name += zh ? ` (${RELIC_ZH[order.subtype]})` : ` (${RELIC_EN[order.subtype]})`;
+    } else if (order.rank != null) {
+      name += zh ? ` (等级 ${order.rank})` : ` (rank ${order.rank})`;
+    }
     const price = order.platinum;
     return zh
       ? `/w ${user} 你好! 我想以${price}白金购买: "${name}"。`

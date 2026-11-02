@@ -866,6 +866,86 @@ select { cursor: pointer; }
 }
 @keyframes wfm-spin { to { transform: rotate(360deg); } }
 
+/* ---------------- 详情页：挂单面板精确撑满 + 全屏放大 ---------------- */
+/*
+ * 为什么只改 #pane-detail：.pane 是四个页面共用的（flex:1 + overflow-y:auto）。
+ * 详情页要「刚好撑满且不出现页面滚动条」，必须让内部改成确定高度的 flex 列，
+ * 由 .panel-orders 的 flex:1 吃掉剩余空间——不靠手工累加高度，也就没有累计误差。
+ */
+#pane-detail.active { display: flex; flex-direction: column; overflow: hidden; }
+#pane-detail > .empty { flex: 1; }
+
+#pane-detail .detail-top { flex: none; min-height: 0; overflow: clip; }
+
+#pane-detail .panel-orders {
+  flex: 1 1 auto; min-height: 0; margin-bottom: 0;
+  display: flex; flex-direction: column;
+}
+#pane-detail .panel-orders > .panel-head { flex: none; }
+#pane-detail .panel-orders > .panel-body {
+  flex: 1 1 auto; min-height: 0; overflow: hidden;
+  scrollbar-gutter: stable; /* 展开出现滚动条时列宽不跳 */
+}
+#pane-detail.is-expanded .panel-orders > .panel-body { overflow-y: auto; }
+#pane-detail .panel-orders thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+#pane-detail .panel-orders > .panel-foot { flex: none; }
+
+/* 展开态的终值由 CSS 兜住，动画期间由内联高度接管 */
+#pane-detail.is-expanded .detail-top { height: 0; overflow: hidden; opacity: 0; }
+
+/* 矮窗口降级：回到「块布局 + 页面滚动」，宁可有滚动条也不挤成一条缝 */
+#pane-detail.no-fit.active { display: block; overflow-y: auto; }
+#pane-detail.no-fit .detail-top { height: auto; opacity: 1; overflow: visible; }
+#pane-detail.no-fit .panel-orders { flex: none; display: block; }
+#pane-detail.no-fit .panel-orders > .panel-body { overflow: visible; }
+
+.panel-foot {
+  display: flex; align-items: center; justify-content: center; gap: var(--s-3);
+  min-height: 34px; padding: var(--s-2) var(--s-4);
+  border-top: 1px solid var(--line-soft);
+}
+
+/* 无边框图标按钮：放大 / 缩小 */
+.icon-btn {
+  width: 24px; height: 24px; flex: none; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: var(--r-sm); background: transparent;
+  color: var(--muted); cursor: pointer;
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.icon-btn:hover { color: var(--text); background: var(--panel-2); }
+.icon-btn:focus-visible { outline: 2px solid rgba(224, 179, 84, .55); outline-offset: 2px; }
+.icon-btn svg { width: 13px; height: 13px; display: block; pointer-events: none; }
+.icon-btn .only-expanded { display: none; }
+#pane-detail.is-expanded .icon-btn .only-collapsed { display: none; }
+#pane-detail.is-expanded .icon-btn .only-expanded { display: block; }
+
+/* 走势图高度跟随窗口：窗口矮就把图压扁，把高度让给挂单列表。
+   计算口径：pane = 100vh − 54(顶栏) − 40(内边距)，留给图的就是「pane − 上方固定块 − 挂单最小块」。 */
+#pane-detail .chart-box { height: clamp(96px, calc(100vh - 740px), 200px); }
+
+/* 矮窗口：指标格收紧一档，先保住挂单行数 */
+@media (max-height: 760px) {
+  #pane-detail .stat { padding: var(--s-3) var(--s-4); }
+  #pane-detail .stat b { font-size: var(--fs-xl); }
+}
+
+/* ---------------- 快速查询 ---------------- */
+#pane-quick.active { display: flex; flex-direction: column; gap: var(--s-4); overflow: hidden; }
+#pane-quick .quick-head { flex: none; display: flex; flex-direction: column; gap: var(--s-3); }
+#pane-quick .quick-panel { flex: 1 1 auto; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; }
+#pane-quick .quick-panel > .panel-body { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+#pane-quick .quick-panel thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+#pane-quick .quick-row { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+#q-results { max-height: 216px; overflow-y: auto; }
+#q-results .result-group {
+  font-size: var(--fs-xs); color: var(--muted); letter-spacing: .6px;
+  text-transform: uppercase; padding: var(--s-2) var(--s-1) 0;
+}
+.quick-title { font-size: var(--fs-lg); font-weight: 600; }
+td.goldish { color: var(--gold); }
+.pill.warn { color: var(--gold); border-color: var(--gold-dim); background: var(--gold-soft); }
+
 @media (prefers-reduced-motion: reduce) {
   .skel-bar::after { animation: none; }
   .spin { animation: none; }
