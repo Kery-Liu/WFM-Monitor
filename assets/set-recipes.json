@@ -1,0 +1,4391 @@
+{
+  "schema": 1,
+  "fetchedAt": 1793596740238,
+  "source": "api.warframe.market/v2/items",
+  "sets": {
+    "acceltra_prime_set": {
+      "parts": [
+        {
+          "slug": "acceltra_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "acceltra_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "acceltra_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "acceltra_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "aeolak_set": {
+      "parts": [
+        {
+          "slug": "aeolak_barrel_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "aeolak_receiver_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "aeolak_stock_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "afentis_prime_set": {
+      "parts": [
+        {
+          "slug": "afentis_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "afentis_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "afentis_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "afentis_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "afuris_prime_set": {
+      "parts": [
+        {
+          "slug": "afuris_prime_barrel",
+          "need": 2
+        },
+        {
+          "slug": "afuris_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "afuris_prime_link",
+          "need": 1
+        },
+        {
+          "slug": "afuris_prime_receiver",
+          "need": 2
+        }
+      ]
+    },
+    "agkuza_set": {
+      "parts": [
+        {
+          "slug": "agkuza_blade",
+          "need": 1
+        },
+        {
+          "slug": "agkuza_guard",
+          "need": 1
+        },
+        {
+          "slug": "agkuza_handle",
+          "need": 1
+        }
+      ]
+    },
+    "akarius_prime_set": {
+      "parts": [
+        {
+          "slug": "akarius_prime_barrel",
+          "need": 2
+        },
+        {
+          "slug": "akarius_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "akarius_prime_link",
+          "need": 1
+        },
+        {
+          "slug": "akarius_prime_receiver",
+          "need": 2
+        }
+      ]
+    },
+    "akbolto_prime_set": {
+      "parts": [
+        {
+          "slug": "akbolto_prime_barrel",
+          "need": 2
+        },
+        {
+          "slug": "akbolto_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "akbolto_prime_link",
+          "need": 1
+        },
+        {
+          "slug": "akbolto_prime_receiver",
+          "need": 2
+        }
+      ]
+    },
+    "akbronco_prime_set": {
+      "parts": [
+        {
+          "slug": "akbronco_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "akbronco_prime_link",
+          "need": 1
+        }
+      ],
+      "extra": [
+        {
+          "setSlug": "bronco_prime_set",
+          "need": 2
+        }
+      ],
+      "manual": true
+    },
+    "akjagara_prime_set": {
+      "parts": [
+        {
+          "slug": "akjagara_prime_barrel",
+          "need": 2
+        },
+        {
+          "slug": "akjagara_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "akjagara_prime_link",
+          "need": 1
+        },
+        {
+          "slug": "akjagara_prime_receiver",
+          "need": 2
+        }
+      ]
+    },
+    "aklex_prime_set": {
+      "parts": [
+        {
+          "slug": "aklex_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "aklex_prime_link",
+          "need": 1
+        }
+      ],
+      "extra": [
+        {
+          "setSlug": "lex_prime_set",
+          "need": 2
+        }
+      ],
+      "manual": true
+    },
+    "akmagnus_prime_set": {
+      "parts": [
+        {
+          "slug": "akmagnus_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "akmagnus_prime_link",
+          "need": 1
+        }
+      ],
+      "extra": [
+        {
+          "setSlug": "magnus_prime_set",
+          "need": 2
+        }
+      ],
+      "manual": true
+    },
+    "aksomati_prime_set": {
+      "parts": [
+        {
+          "slug": "aksomati_prime_barrel",
+          "need": 2
+        },
+        {
+          "slug": "aksomati_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "aksomati_prime_link",
+          "need": 1
+        },
+        {
+          "slug": "aksomati_prime_receiver",
+          "need": 2
+        }
+      ]
+    },
+    "akstiletto_prime_set": {
+      "parts": [
+        {
+          "slug": "akstiletto_prime_barrel",
+          "need": 2
+        },
+        {
+          "slug": "akstiletto_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "akstiletto_prime_link",
+          "need": 1
+        },
+        {
+          "slug": "akstiletto_prime_receiver",
+          "need": 2
+        }
+      ]
+    },
+    "akvasto_prime_set": {
+      "parts": [
+        {
+          "slug": "akvasto_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "akvasto_prime_link",
+          "need": 1
+        }
+      ],
+      "extra": [
+        {
+          "setSlug": "vasto_prime_set",
+          "need": 2
+        }
+      ],
+      "manual": true
+    },
+    "alternox_prime_set": {
+      "parts": [
+        {
+          "slug": "alternox_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "alternox_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "alternox_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "alternox_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "ambassador_set": {
+      "parts": [
+        {
+          "slug": "ambassador_barrel",
+          "need": 1
+        },
+        {
+          "slug": "ambassador_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ambassador_receiver",
+          "need": 1
+        },
+        {
+          "slug": "ambassador_stock",
+          "need": 1
+        }
+      ]
+    },
+    "amesha_set": {
+      "parts": [
+        {
+          "slug": "amesha_harness",
+          "need": 1
+        },
+        {
+          "slug": "amesha_systems",
+          "need": 1
+        },
+        {
+          "slug": "amesha_wings",
+          "need": 1
+        }
+      ]
+    },
+    "ankyros_prime_set": {
+      "parts": [
+        {
+          "slug": "ankyros_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "ankyros_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ankyros_prime_gauntlet",
+          "need": 2
+        }
+      ]
+    },
+    "arum_spinosa_set": {
+      "parts": [
+        {
+          "slug": "arum_spinosa_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "arum_spinosa_guard",
+          "need": 2
+        },
+        {
+          "slug": "arum_spinosa_rivet",
+          "need": 1
+        }
+      ]
+    },
+    "ash_prime_set": {
+      "parts": [
+        {
+          "slug": "ash_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ash_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ash_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ash_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "astilla_prime_set": {
+      "parts": [
+        {
+          "slug": "astilla_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "astilla_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "astilla_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "astilla_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "athodai_prime_set": {
+      "parts": [
+        {
+          "slug": "athodai_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "athodai_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "athodai_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "athodai_set": {
+      "parts": [
+        {
+          "slug": "athodai_barrel",
+          "need": 1
+        },
+        {
+          "slug": "athodai_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "athodai_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "atlas_prime_set": {
+      "parts": [
+        {
+          "slug": "atlas_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "atlas_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "atlas_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "atlas_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "ballistica_prime_set": {
+      "parts": [
+        {
+          "slug": "ballistica_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ballistica_prime_lower_limb",
+          "need": 1
+        },
+        {
+          "slug": "ballistica_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "ballistica_prime_string",
+          "need": 1
+        },
+        {
+          "slug": "ballistica_prime_upper_limb",
+          "need": 1
+        }
+      ]
+    },
+    "banshee_prime_set": {
+      "parts": [
+        {
+          "slug": "banshee_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "banshee_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "banshee_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "banshee_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "baruuk_prime_set": {
+      "parts": [
+        {
+          "slug": "baruuk_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "baruuk_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "baruuk_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "baruuk_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "baza_prime_set": {
+      "parts": [
+        {
+          "slug": "baza_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "baza_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "baza_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "baza_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "bo_prime_set": {
+      "parts": [
+        {
+          "slug": "bo_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "bo_prime_handle",
+          "need": 1
+        },
+        {
+          "slug": "bo_prime_ornament",
+          "need": 2
+        }
+      ]
+    },
+    "boar_prime_set": {
+      "parts": [
+        {
+          "slug": "boar_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "boar_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "boar_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "boar_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "boltor_prime_set": {
+      "parts": [
+        {
+          "slug": "boltor_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "boltor_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "boltor_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "boltor_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "bonewidow_set": {
+      "parts": [
+        {
+          "slug": "bonewidow_capsule",
+          "need": 1
+        },
+        {
+          "slug": "bonewidow_casing",
+          "need": 1
+        },
+        {
+          "slug": "bonewidow_engine",
+          "need": 1
+        },
+        {
+          "slug": "bonewidow_weapon_pod",
+          "need": 1
+        }
+      ]
+    },
+    "braton_prime_set": {
+      "parts": [
+        {
+          "slug": "braton_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "braton_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "braton_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "braton_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "braton_vandal_set": {
+      "parts": [
+        {
+          "slug": "braton_vandal_barrel",
+          "need": 1
+        },
+        {
+          "slug": "braton_vandal_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "braton_vandal_receiver",
+          "need": 1
+        },
+        {
+          "slug": "braton_vandal_stock",
+          "need": 1
+        }
+      ]
+    },
+    "broken_war_set": {
+      "parts": [
+        {
+          "slug": "war_blade",
+          "need": 2
+        },
+        {
+          "slug": "war_hilt",
+          "need": 1
+        }
+      ]
+    },
+    "bronco_prime_set": {
+      "parts": [
+        {
+          "slug": "bronco_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "bronco_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "bronco_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "burston_prime_set": {
+      "parts": [
+        {
+          "slug": "burston_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "burston_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "burston_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "burston_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "caliban_prime_set": {
+      "parts": [
+        {
+          "slug": "caliban_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "caliban_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "caliban_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "caliban_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "carmine_penta_set": {
+      "parts": [
+        {
+          "slug": "carmine_penta_barrel",
+          "need": 1
+        },
+        {
+          "slug": "carmine_penta_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "carmine_penta_receiver",
+          "need": 1
+        },
+        {
+          "slug": "carmine_penta_stock",
+          "need": 1
+        }
+      ]
+    },
+    "carrier_prime_set": {
+      "parts": [
+        {
+          "slug": "carrier_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "carrier_prime_carapace",
+          "need": 1
+        },
+        {
+          "slug": "carrier_prime_cerebrum",
+          "need": 1
+        },
+        {
+          "slug": "carrier_prime_systems",
+          "need": 1
+        }
+      ]
+    },
+    "cedo_prime_set": {
+      "parts": [
+        {
+          "slug": "cedo_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "cedo_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cedo_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "cedo_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "cedo_set": {
+      "parts": [
+        {
+          "slug": "cedo_barrel",
+          "need": 1
+        },
+        {
+          "slug": "cedo_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cedo_receiver",
+          "need": 1
+        },
+        {
+          "slug": "cedo_stock",
+          "need": 1
+        }
+      ]
+    },
+    "centaur_set": {
+      "parts": [
+        {
+          "slug": "centaur_aegis",
+          "need": 1
+        },
+        {
+          "slug": "centaur_blade",
+          "need": 1
+        },
+        {
+          "slug": "centaur_handle",
+          "need": 1
+        }
+      ]
+    },
+    "cernos_prime_set": {
+      "parts": [
+        {
+          "slug": "cernos_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cernos_prime_grip",
+          "need": 1
+        },
+        {
+          "slug": "cernos_prime_lower_limb",
+          "need": 1
+        },
+        {
+          "slug": "cernos_prime_string",
+          "need": 1
+        },
+        {
+          "slug": "cernos_prime_upper_limb",
+          "need": 1
+        }
+      ]
+    },
+    "chroma_prime_set": {
+      "parts": [
+        {
+          "slug": "chroma_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "chroma_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "chroma_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "chroma_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "cinta_set": {
+      "parts": [
+        {
+          "slug": "cinta_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cinta_grip_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cinta_lower_limb_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cinta_string_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cinta_upper_limb_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "citrine_prime_set": {
+      "parts": [
+        {
+          "slug": "citrine_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "citrine_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "citrine_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "citrine_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "cobra_and_crane_prime_set": {
+      "parts": [
+        {
+          "slug": "cobra_and_crane_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "cobra_and_crane_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "cobra_and_crane_prime_guard",
+          "need": 1
+        },
+        {
+          "slug": "cobra_and_crane_prime_hilt",
+          "need": 1
+        }
+      ]
+    },
+    "corinth_prime_set": {
+      "parts": [
+        {
+          "slug": "corinth_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "corinth_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "corinth_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "corinth_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "cortege_set": {
+      "parts": [
+        {
+          "slug": "cortege_barrel",
+          "need": 1
+        },
+        {
+          "slug": "cortege_receiver",
+          "need": 1
+        },
+        {
+          "slug": "cortege_stock",
+          "need": 1
+        }
+      ]
+    },
+    "corufell_prime_set": {
+      "parts": [
+        {
+          "slug": "corufell_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "corufell_prime_handle",
+          "need": 1
+        },
+        {
+          "slug": "corufell_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "corufell_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "corufell_set": {
+      "parts": [
+        {
+          "slug": "corufell_barrel",
+          "need": 1
+        },
+        {
+          "slug": "corufell_handle",
+          "need": 1
+        },
+        {
+          "slug": "corufell_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "corvas_prime_set": {
+      "parts": [
+        {
+          "slug": "corvas_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "corvas_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "corvas_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "corvas_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "corvas_set": {
+      "parts": [
+        {
+          "slug": "corvas_barrel",
+          "need": 1
+        },
+        {
+          "slug": "corvas_receiver",
+          "need": 1
+        },
+        {
+          "slug": "corvas_stock",
+          "need": 1
+        }
+      ]
+    },
+    "cyngas_set": {
+      "parts": [
+        {
+          "slug": "cyngas_barrel",
+          "need": 1
+        },
+        {
+          "slug": "cyngas_receiver",
+          "need": 1
+        },
+        {
+          "slug": "cyngas_stock",
+          "need": 1
+        }
+      ]
+    },
+    "daikyu_prime_set": {
+      "parts": [
+        {
+          "slug": "daikyu_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "daikyu_prime_grip",
+          "need": 1
+        },
+        {
+          "slug": "daikyu_prime_lower_limb",
+          "need": 1
+        },
+        {
+          "slug": "daikyu_prime_string",
+          "need": 1
+        },
+        {
+          "slug": "daikyu_prime_upper_limb",
+          "need": 1
+        }
+      ]
+    },
+    "dakra_prime_set": {
+      "parts": [
+        {
+          "slug": "dakra_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "dakra_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "dakra_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "damaged_necramech_set": {
+      "parts": [
+        {
+          "slug": "damaged_necramech_casing",
+          "need": 1
+        },
+        {
+          "slug": "damaged_necramech_engine",
+          "need": 1
+        },
+        {
+          "slug": "damaged_necramech_pod",
+          "need": 1
+        },
+        {
+          "slug": "damaged_necramech_weapon_pod",
+          "need": 1
+        }
+      ]
+    },
+    "damaged_necramech_weapon_set": {
+      "parts": [
+        {
+          "slug": "damaged_necramech_weapon_barrel",
+          "need": 1
+        },
+        {
+          "slug": "damaged_necramech_weapon_receiver",
+          "need": 1
+        },
+        {
+          "slug": "damaged_necramech_weapon_stock",
+          "need": 1
+        }
+      ]
+    },
+    "dera_vandal_set": {
+      "parts": [
+        {
+          "slug": "dera_vandal_barrel",
+          "need": 1
+        },
+        {
+          "slug": "dera_vandal_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "dera_vandal_receiver",
+          "need": 1
+        },
+        {
+          "slug": "dera_vandal_stock",
+          "need": 1
+        }
+      ]
+    },
+    "destreza_prime_set": {
+      "parts": [
+        {
+          "slug": "destreza_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "destreza_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "destreza_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "dethcube_prime_set": {
+      "parts": [
+        {
+          "slug": "dethcube_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "dethcube_prime_carapace",
+          "need": 1
+        },
+        {
+          "slug": "dethcube_prime_cerebrum",
+          "need": 1
+        },
+        {
+          "slug": "dethcube_prime_systems",
+          "need": 1
+        }
+      ]
+    },
+    "dual_decurion_set": {
+      "parts": [
+        {
+          "slug": "decurion_barrel",
+          "need": 2
+        },
+        {
+          "slug": "decurion_receiver",
+          "need": 2
+        }
+      ]
+    },
+    "dual_kamas_prime_set": {
+      "parts": [
+        {
+          "slug": "dual_kamas_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "dual_kamas_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "dual_kamas_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "dual_keres_prime_set": {
+      "parts": [
+        {
+          "slug": "dual_keres_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "dual_keres_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "dual_keres_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "dual_viciss_set": {
+      "parts": [
+        {
+          "slug": "dual_viciss_blade",
+          "need": 2
+        },
+        {
+          "slug": "dual_viciss_hilt",
+          "need": 2
+        }
+      ]
+    },
+    "dual_zoren_prime_set": {
+      "parts": [
+        {
+          "slug": "dual_zoren_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "dual_zoren_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "dual_zoren_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "efv_5_jupiter_set": {
+      "parts": [
+        {
+          "slug": "efv_5_jupiter_barrel",
+          "need": 1
+        },
+        {
+          "slug": "efv_5_jupiter_receiver",
+          "need": 1
+        },
+        {
+          "slug": "efv_5_jupiter_stock",
+          "need": 1
+        }
+      ]
+    },
+    "efv_8_mars_set": {
+      "parts": [
+        {
+          "slug": "efv_8_mars_barrel",
+          "need": 1
+        },
+        {
+          "slug": "efv_8_mars_receiver",
+          "need": 1
+        },
+        {
+          "slug": "efv_8_mars_stock",
+          "need": 1
+        }
+      ]
+    },
+    "elytron_set": {
+      "parts": [
+        {
+          "slug": "elytron_harness",
+          "need": 1
+        },
+        {
+          "slug": "elytron_systems",
+          "need": 1
+        },
+        {
+          "slug": "elytron_wings",
+          "need": 1
+        }
+      ]
+    },
+    "ember_prime_set": {
+      "parts": [
+        {
+          "slug": "ember_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ember_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ember_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ember_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "epitaph_prime_set": {
+      "parts": [
+        {
+          "slug": "epitaph_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "epitaph_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "epitaph_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "epitaph_set": {
+      "parts": [
+        {
+          "slug": "epitaph_barrel",
+          "need": 1
+        },
+        {
+          "slug": "epitaph_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "epitaph_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "equinox_prime_set": {
+      "parts": [
+        {
+          "slug": "equinox_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "equinox_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "equinox_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "equinox_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "euphona_prime_set": {
+      "parts": [
+        {
+          "slug": "euphona_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "euphona_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "euphona_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "fang_prime_set": {
+      "parts": [
+        {
+          "slug": "fang_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "fang_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "fang_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "fluctus_set": {
+      "parts": [
+        {
+          "slug": "fluctus_barrel",
+          "need": 1
+        },
+        {
+          "slug": "fluctus_limbs",
+          "need": 1
+        },
+        {
+          "slug": "fluctus_stock",
+          "need": 1
+        }
+      ]
+    },
+    "fragor_prime_set": {
+      "parts": [
+        {
+          "slug": "fragor_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "fragor_prime_handle",
+          "need": 1
+        },
+        {
+          "slug": "fragor_prime_head",
+          "need": 1
+        }
+      ]
+    },
+    "frost_prime_set": {
+      "parts": [
+        {
+          "slug": "frost_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "frost_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "frost_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "frost_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "fulmin_prime_set": {
+      "parts": [
+        {
+          "slug": "fulmin_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "fulmin_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "fulmin_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "fulmin_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "furax_wraith_set": {
+      "parts": [
+        {
+          "slug": "furax_wraith_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "furax_wraith_left_gauntlet",
+          "need": 1
+        },
+        {
+          "slug": "furax_wraith_right_gauntlet",
+          "need": 1
+        }
+      ]
+    },
+    "galatine_prime_set": {
+      "parts": [
+        {
+          "slug": "galatine_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "galatine_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "galatine_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "gara_prime_set": {
+      "parts": [
+        {
+          "slug": "gara_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gara_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gara_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gara_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "garuda_prime_set": {
+      "parts": [
+        {
+          "slug": "garuda_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "garuda_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "garuda_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "garuda_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "gauss_prime_set": {
+      "parts": [
+        {
+          "slug": "gauss_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gauss_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gauss_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gauss_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "ghoulsaw_set": {
+      "parts": [
+        {
+          "slug": "ghoulsaw_blade",
+          "need": 1
+        },
+        {
+          "slug": "ghoulsaw_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ghoulsaw_chassis",
+          "need": 1
+        },
+        {
+          "slug": "ghoulsaw_engine",
+          "need": 1
+        },
+        {
+          "slug": "ghoulsaw_grip",
+          "need": 1
+        }
+      ]
+    },
+    "glaive_prime_set": {
+      "parts": [
+        {
+          "slug": "glaive_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "glaive_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "glaive_prime_disc",
+          "need": 1
+        }
+      ]
+    },
+    "gorgon_wraith_set": {
+      "parts": [
+        {
+          "slug": "gorgon_wraith_barrel",
+          "need": 1
+        },
+        {
+          "slug": "gorgon_wraith_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gorgon_wraith_receiver",
+          "need": 1
+        },
+        {
+          "slug": "gorgon_wraith_stock",
+          "need": 1
+        }
+      ]
+    },
+    "gram_prime_set": {
+      "parts": [
+        {
+          "slug": "gram_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "gram_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gram_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "grendel_prime_set": {
+      "parts": [
+        {
+          "slug": "grendel_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "grendel_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "grendel_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "grendel_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "guandao_prime_set": {
+      "parts": [
+        {
+          "slug": "guandao_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "guandao_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "guandao_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "gunsen_prime_set": {
+      "parts": [
+        {
+          "slug": "gunsen_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "gunsen_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gunsen_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "gyre_prime_set": {
+      "parts": [
+        {
+          "slug": "gyre_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gyre_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gyre_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "gyre_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "harrow_prime_set": {
+      "parts": [
+        {
+          "slug": "harrow_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "harrow_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "harrow_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "harrow_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "helios_prime_set": {
+      "parts": [
+        {
+          "slug": "helios_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "helios_prime_carapace",
+          "need": 1
+        },
+        {
+          "slug": "helios_prime_cerebrum",
+          "need": 1
+        },
+        {
+          "slug": "helios_prime_systems",
+          "need": 1
+        }
+      ]
+    },
+    "hespar_set": {
+      "parts": [
+        {
+          "slug": "hespar_blade_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hespar_handle_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "hexis_armor_set": {
+      "parts": [
+        {
+          "slug": "hexis_arm_plates",
+          "need": 1
+        },
+        {
+          "slug": "hexis_chest_plate",
+          "need": 1
+        },
+        {
+          "slug": "hexis_spurs",
+          "need": 1
+        }
+      ]
+    },
+    "hikou_prime_set": {
+      "parts": [
+        {
+          "slug": "hikou_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hikou_prime_pouch",
+          "need": 2
+        },
+        {
+          "slug": "hikou_prime_stars",
+          "need": 2
+        }
+      ]
+    },
+    "hildryn_prime_set": {
+      "parts": [
+        {
+          "slug": "hildryn_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hildryn_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hildryn_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hildryn_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "hydroid_prime_set": {
+      "parts": [
+        {
+          "slug": "hydroid_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hydroid_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hydroid_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hydroid_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "hystrix_prime_set": {
+      "parts": [
+        {
+          "slug": "hystrix_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "hystrix_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "hystrix_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "imperator_vandal_set": {
+      "parts": [
+        {
+          "slug": "imperator_vandal_barrel",
+          "need": 1
+        },
+        {
+          "slug": "imperator_vandal_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "imperator_vandal_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "inaros_prime_set": {
+      "parts": [
+        {
+          "slug": "inaros_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "inaros_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "inaros_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "inaros_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "itzal_set": {
+      "parts": [
+        {
+          "slug": "itzal_harness_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "itzal_systems_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "itzal_wings_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "ivara_prime_set": {
+      "parts": [
+        {
+          "slug": "ivara_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ivara_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ivara_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ivara_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "karak_wraith_set": {
+      "parts": [
+        {
+          "slug": "karak_wraith_barrel",
+          "need": 1
+        },
+        {
+          "slug": "karak_wraith_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "karak_wraith_receiver",
+          "need": 1
+        },
+        {
+          "slug": "karak_wraith_stock",
+          "need": 1
+        }
+      ]
+    },
+    "karyst_prime_set": {
+      "parts": [
+        {
+          "slug": "karyst_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "karyst_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "karyst_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "kaszas_set": {
+      "parts": [
+        {
+          "slug": "kaszas_blade",
+          "need": 1
+        },
+        {
+          "slug": "kaszas_handle",
+          "need": 1
+        }
+      ]
+    },
+    "kavasa_prime_kubrow_collar_set": {
+      "parts": [
+        {
+          "slug": "kavasa_prime_band",
+          "need": 1
+        },
+        {
+          "slug": "kavasa_prime_buckle",
+          "need": 1
+        },
+        {
+          "slug": "kavasa_prime_kubrow_collar_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "kestrel_prime_set": {
+      "parts": [
+        {
+          "slug": "kestrel_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "kestrel_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "kestrel_prime_grip",
+          "need": 1
+        }
+      ]
+    },
+    "khora_prime_set": {
+      "parts": [
+        {
+          "slug": "khora_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "khora_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "khora_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "khora_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "knell_prime_set": {
+      "parts": [
+        {
+          "slug": "knell_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "knell_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "knell_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "kogake_prime_set": {
+      "parts": [
+        {
+          "slug": "kogake_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "kogake_prime_boot",
+          "need": 2
+        },
+        {
+          "slug": "kogake_prime_gauntlet",
+          "need": 2
+        }
+      ]
+    },
+    "kompressa_prime_set": {
+      "parts": [
+        {
+          "slug": "kompressa_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "kompressa_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "kompressa_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "kronen_prime_set": {
+      "parts": [
+        {
+          "slug": "kronen_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "kronen_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "kronen_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "larkspur_prime_set": {
+      "parts": [
+        {
+          "slug": "larkspur_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "larkspur_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "larkspur_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "larkspur_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "lato_vandal_set": {
+      "parts": [
+        {
+          "slug": "lato_vandal_barrel",
+          "need": 1
+        },
+        {
+          "slug": "lato_vandal_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "lato_vandal_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "latron_prime_set": {
+      "parts": [
+        {
+          "slug": "latron_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "latron_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "latron_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "latron_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "latron_wraith_set": {
+      "parts": [
+        {
+          "slug": "latron_wraith_barrel",
+          "need": 1
+        },
+        {
+          "slug": "latron_wraith_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "latron_wraith_receiver",
+          "need": 1
+        },
+        {
+          "slug": "latron_wraith_stock",
+          "need": 1
+        }
+      ]
+    },
+    "lavos_prime_set": {
+      "parts": [
+        {
+          "slug": "lavos_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "lavos_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "lavos_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "lavos_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "lex_prime_set": {
+      "parts": [
+        {
+          "slug": "lex_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "lex_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "lex_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "limbo_prime_set": {
+      "parts": [
+        {
+          "slug": "limbo_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "limbo_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "limbo_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "limbo_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "lokan_armor_set": {
+      "parts": [
+        {
+          "slug": "lokan_arm_plates",
+          "need": 1
+        },
+        {
+          "slug": "lokan_chest_piece",
+          "need": 1
+        },
+        {
+          "slug": "lokan_knee_spurs",
+          "need": 1
+        }
+      ]
+    },
+    "loki_prime_set": {
+      "parts": [
+        {
+          "slug": "loki_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "loki_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "loki_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "loki_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "mag_prime_set": {
+      "parts": [
+        {
+          "slug": "mag_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mag_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mag_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mag_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "magnus_prime_set": {
+      "parts": [
+        {
+          "slug": "magnus_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "magnus_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "magnus_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "mandonel_set": {
+      "parts": [
+        {
+          "slug": "mandonel_barrel",
+          "need": 1
+        },
+        {
+          "slug": "mandonel_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mandonel_receiver",
+          "need": 1
+        },
+        {
+          "slug": "mandonel_stock",
+          "need": 1
+        }
+      ]
+    },
+    "mantis_set": {
+      "parts": [
+        {
+          "slug": "mantis_avionics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mantis_engines_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mantis_fuselage_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "masseter_prime_set": {
+      "parts": [
+        {
+          "slug": "masseter_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "masseter_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "masseter_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "meridian_armor_set": {
+      "parts": [
+        {
+          "slug": "meridian_arm_spurs",
+          "need": 1
+        },
+        {
+          "slug": "meridian_chest_plate",
+          "need": 1
+        },
+        {
+          "slug": "meridian_leg_spurs",
+          "need": 1
+        }
+      ]
+    },
+    "mesa_prime_set": {
+      "parts": [
+        {
+          "slug": "mesa_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mesa_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mesa_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mesa_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "mirage_prime_set": {
+      "parts": [
+        {
+          "slug": "mirage_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mirage_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mirage_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "mirage_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "morgha_set": {
+      "parts": [
+        {
+          "slug": "morgha_barrel",
+          "need": 1
+        },
+        {
+          "slug": "morgha_receiver",
+          "need": 1
+        },
+        {
+          "slug": "morgha_stock",
+          "need": 1
+        }
+      ]
+    },
+    "nagantaka_prime_set": {
+      "parts": [
+        {
+          "slug": "nagantaka_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "nagantaka_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nagantaka_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "nagantaka_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "nami_skyla_prime_set": {
+      "parts": [
+        {
+          "slug": "nami_skyla_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "nami_skyla_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nami_skyla_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "nautilus_prime_set": {
+      "parts": [
+        {
+          "slug": "nautilus_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nautilus_prime_carapace",
+          "need": 1
+        },
+        {
+          "slug": "nautilus_prime_cerebrum",
+          "need": 1
+        },
+        {
+          "slug": "nautilus_prime_systems",
+          "need": 1
+        }
+      ]
+    },
+    "nautilus_set": {
+      "parts": [
+        {
+          "slug": "nautilus_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nautilus_carapace",
+          "need": 1
+        },
+        {
+          "slug": "nautilus_cerebrum",
+          "need": 1
+        },
+        {
+          "slug": "nautilus_systems",
+          "need": 1
+        }
+      ]
+    },
+    "nekros_prime_set": {
+      "parts": [
+        {
+          "slug": "nekros_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nekros_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nekros_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nekros_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "nezha_prime_set": {
+      "parts": [
+        {
+          "slug": "nezha_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nezha_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nezha_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nezha_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "nidus_prime_set": {
+      "parts": [
+        {
+          "slug": "nidus_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nidus_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nidus_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nidus_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "nightwave_set": {
+      "parts": [
+        {
+          "slug": "nightwave_avionics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nightwave_engines_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nightwave_fuselage_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "nikana_prime_set": {
+      "parts": [
+        {
+          "slug": "nikana_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "nikana_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nikana_prime_hilt",
+          "need": 1
+        }
+      ]
+    },
+    "ninkondi_prime_set": {
+      "parts": [
+        {
+          "slug": "ninkondi_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "ninkondi_prime_chain",
+          "need": 1
+        },
+        {
+          "slug": "ninkondi_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "nova_prime_set": {
+      "parts": [
+        {
+          "slug": "nova_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nova_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nova_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nova_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "nyx_prime_set": {
+      "parts": [
+        {
+          "slug": "nyx_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nyx_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nyx_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "nyx_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "oberon_prime_set": {
+      "parts": [
+        {
+          "slug": "oberon_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "oberon_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "oberon_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "oberon_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "octavia_prime_set": {
+      "parts": [
+        {
+          "slug": "octavia_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "octavia_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "octavia_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "octavia_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "odonata_prime_set": {
+      "parts": [
+        {
+          "slug": "odonata_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "odonata_prime_harness_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "odonata_prime_systems_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "odonata_prime_wings_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "okina_prime_set": {
+      "parts": [
+        {
+          "slug": "okina_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "okina_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "okina_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "onorix_set": {
+      "parts": [
+        {
+          "slug": "onorix_blade",
+          "need": 2
+        },
+        {
+          "slug": "onorix_handle",
+          "need": 1
+        }
+      ]
+    },
+    "orthos_prime_set": {
+      "parts": [
+        {
+          "slug": "orthos_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "orthos_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "orthos_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "ostron_armor_set": {
+      "parts": [
+        {
+          "slug": "ostron_arm_guards",
+          "need": 1
+        },
+        {
+          "slug": "ostron_chest_guard",
+          "need": 1
+        },
+        {
+          "slug": "ostron_leg_guards",
+          "need": 1
+        }
+      ]
+    },
+    "pandero_prime_set": {
+      "parts": [
+        {
+          "slug": "pandero_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "pandero_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "pandero_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "pangolin_prime_set": {
+      "parts": [
+        {
+          "slug": "pangolin_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "pangolin_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "pangolin_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "panthera_prime_set": {
+      "parts": [
+        {
+          "slug": "panthera_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "panthera_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "panthera_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "panthera_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "parallax_set": {
+      "parts": [
+        {
+          "slug": "parallax_avionics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "parallax_engines_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "parallax_fuselage_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "paris_prime_set": {
+      "parts": [
+        {
+          "slug": "paris_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "paris_prime_grip",
+          "need": 1
+        },
+        {
+          "slug": "paris_prime_lower_limb",
+          "need": 1
+        },
+        {
+          "slug": "paris_prime_string",
+          "need": 1
+        },
+        {
+          "slug": "paris_prime_upper_limb",
+          "need": 1
+        }
+      ]
+    },
+    "pathocyst_set": {
+      "parts": [
+        {
+          "slug": "pathocyst_blade",
+          "need": 2
+        },
+        {
+          "slug": "pathocyst_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "pathocyst_subcortex",
+          "need": 1
+        }
+      ]
+    },
+    "perigale_prime_set": {
+      "parts": [
+        {
+          "slug": "perigale_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "perigale_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "perigale_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "perigale_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "perigale_set": {
+      "parts": [
+        {
+          "slug": "perigale_barrel",
+          "need": 1
+        },
+        {
+          "slug": "perigale_receiver",
+          "need": 1
+        },
+        {
+          "slug": "perigale_stock",
+          "need": 1
+        }
+      ]
+    },
+    "perrin_armor_set": {
+      "parts": [
+        {
+          "slug": "perrin_arm_guards",
+          "need": 1
+        },
+        {
+          "slug": "perrin_chest_piece",
+          "need": 1
+        },
+        {
+          "slug": "perrin_leg_guards",
+          "need": 1
+        }
+      ]
+    },
+    "phaedra_set": {
+      "parts": [
+        {
+          "slug": "phaedra_barrel",
+          "need": 1
+        },
+        {
+          "slug": "phaedra_receiver",
+          "need": 1
+        },
+        {
+          "slug": "phaedra_stock",
+          "need": 1
+        }
+      ]
+    },
+    "phantasma_prime_set": {
+      "parts": [
+        {
+          "slug": "phantasma_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "phantasma_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "phantasma_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "phantasma_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "prisma_shade_set": {
+      "parts": [
+        {
+          "slug": "prisma_burst_laser",
+          "need": 1
+        },
+        {
+          "slug": "prisma_shade",
+          "need": 1
+        }
+      ]
+    },
+    "protea_prime_set": {
+      "parts": [
+        {
+          "slug": "protea_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "protea_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "protea_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "protea_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "purgator_1_set": {
+      "parts": [
+        {
+          "slug": "purgator_1_barrel",
+          "need": 1
+        },
+        {
+          "slug": "purgator_1_receiver",
+          "need": 1
+        },
+        {
+          "slug": "purgator_1_stock",
+          "need": 1
+        }
+      ]
+    },
+    "pyrana_prime_set": {
+      "parts": [
+        {
+          "slug": "pyrana_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "pyrana_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "pyrana_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "quassus_prime_set": {
+      "parts": [
+        {
+          "slug": "quassus_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "quassus_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "quassus_prime_handle",
+          "need": 2
+        }
+      ]
+    },
+    "rathbone_set": {
+      "parts": [
+        {
+          "slug": "rathbone_handle",
+          "need": 1
+        },
+        {
+          "slug": "rathbone_head",
+          "need": 1
+        }
+      ]
+    },
+    "rauta_set": {
+      "parts": [
+        {
+          "slug": "rauta_barrel",
+          "need": 1
+        },
+        {
+          "slug": "rauta_receiver",
+          "need": 1
+        },
+        {
+          "slug": "rauta_stock",
+          "need": 1
+        }
+      ]
+    },
+    "reaper_prime_set": {
+      "parts": [
+        {
+          "slug": "reaper_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "reaper_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "reaper_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "reconifex_set": {
+      "parts": [
+        {
+          "slug": "reconifex_barrel",
+          "need": 1
+        },
+        {
+          "slug": "reconifex_receiver",
+          "need": 1
+        },
+        {
+          "slug": "reconifex_stock",
+          "need": 1
+        }
+      ]
+    },
+    "red_veil_armor_set": {
+      "parts": [
+        {
+          "slug": "red_veil_arm_insignia",
+          "need": 1
+        },
+        {
+          "slug": "red_veil_chest_piece",
+          "need": 1
+        },
+        {
+          "slug": "red_veil_knee_guards",
+          "need": 1
+        }
+      ]
+    },
+    "redeemer_prime_set": {
+      "parts": [
+        {
+          "slug": "redeemer_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "redeemer_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "redeemer_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "revenant_prime_set": {
+      "parts": [
+        {
+          "slug": "revenant_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "revenant_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "revenant_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "revenant_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "rhino_prime_set": {
+      "parts": [
+        {
+          "slug": "rhino_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "rhino_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "rhino_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "rhino_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "riot_848_set": {
+      "parts": [
+        {
+          "slug": "riot_848_barrel_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "riot_848_receiver_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "riot_848_stock_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "rubico_prime_set": {
+      "parts": [
+        {
+          "slug": "rubico_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "rubico_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "rubico_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "rubico_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "sarofang_prime_set": {
+      "parts": [
+        {
+          "slug": "sarofang_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "sarofang_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sarofang_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "sarofang_set": {
+      "parts": [
+        {
+          "slug": "sarofang_blade",
+          "need": 1
+        },
+        {
+          "slug": "sarofang_handle",
+          "need": 1
+        }
+      ]
+    },
+    "saryn_prime_set": {
+      "parts": [
+        {
+          "slug": "saryn_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "saryn_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "saryn_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "saryn_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "scimitar_set": {
+      "parts": [
+        {
+          "slug": "scimitar_avionics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "scimitar_engines_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "scimitar_fuselage_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "scindo_prime_set": {
+      "parts": [
+        {
+          "slug": "scindo_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "scindo_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "scindo_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "scourge_prime_set": {
+      "parts": [
+        {
+          "slug": "scourge_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "scourge_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "scourge_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "scourge_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "sevagoth_prime_set": {
+      "parts": [
+        {
+          "slug": "sevagoth_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sevagoth_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sevagoth_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sevagoth_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "shade_prime_set": {
+      "parts": [
+        {
+          "slug": "shade_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "shade_prime_carapace",
+          "need": 1
+        },
+        {
+          "slug": "shade_prime_cerebrum",
+          "need": 1
+        },
+        {
+          "slug": "shade_prime_systems",
+          "need": 1
+        }
+      ]
+    },
+    "shedu_set": {
+      "parts": [
+        {
+          "slug": "shedu_barrel",
+          "need": 1
+        },
+        {
+          "slug": "shedu_chassis",
+          "need": 1
+        },
+        {
+          "slug": "shedu_handle",
+          "need": 1
+        },
+        {
+          "slug": "shedu_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "sheev_set": {
+      "parts": [
+        {
+          "slug": "sheev_blade",
+          "need": 1
+        },
+        {
+          "slug": "sheev_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sheev_heatsink",
+          "need": 1
+        },
+        {
+          "slug": "sheev_hilt",
+          "need": 1
+        }
+      ]
+    },
+    "sicarus_prime_set": {
+      "parts": [
+        {
+          "slug": "sicarus_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "sicarus_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sicarus_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "silva_and_aegis_prime_set": {
+      "parts": [
+        {
+          "slug": "silva_and_aegis_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "silva_and_aegis_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "silva_and_aegis_prime_guard",
+          "need": 1
+        },
+        {
+          "slug": "silva_and_aegis_prime_hilt",
+          "need": 1
+        }
+      ]
+    },
+    "snipetron_vandal_set": {
+      "parts": [
+        {
+          "slug": "snipetron_vandal_barrel",
+          "need": 1
+        },
+        {
+          "slug": "snipetron_vandal_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "snipetron_vandal_receiver",
+          "need": 1
+        },
+        {
+          "slug": "snipetron_vandal_stock",
+          "need": 1
+        }
+      ]
+    },
+    "solaris_armor_set": {
+      "parts": [
+        {
+          "slug": "solaris_arm_guards",
+          "need": 1
+        },
+        {
+          "slug": "solaris_chest_marker",
+          "need": 1
+        },
+        {
+          "slug": "solaris_leg_spurs",
+          "need": 1
+        }
+      ]
+    },
+    "soma_prime_set": {
+      "parts": [
+        {
+          "slug": "soma_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "soma_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "soma_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "soma_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "spectra_vandal_set": {
+      "parts": [
+        {
+          "slug": "spectra_vandal_barrel",
+          "need": 1
+        },
+        {
+          "slug": "spectra_vandal_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "spectra_vandal_chassis",
+          "need": 1
+        },
+        {
+          "slug": "spectra_vandal_handle",
+          "need": 1
+        }
+      ]
+    },
+    "spira_prime_set": {
+      "parts": [
+        {
+          "slug": "spira_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "spira_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "spira_prime_pouch",
+          "need": 2
+        }
+      ]
+    },
+    "sporothrix_set": {
+      "parts": [
+        {
+          "slug": "sporothrix_barrel",
+          "need": 1
+        },
+        {
+          "slug": "sporothrix_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sporothrix_receiver",
+          "need": 1
+        },
+        {
+          "slug": "sporothrix_stock",
+          "need": 1
+        }
+      ]
+    },
+    "stahlta_set": {
+      "parts": [
+        {
+          "slug": "stahlta_barrel",
+          "need": 1
+        },
+        {
+          "slug": "stahlta_receiver",
+          "need": 1
+        },
+        {
+          "slug": "stahlta_stock",
+          "need": 1
+        }
+      ]
+    },
+    "steflos_prime_set": {
+      "parts": [
+        {
+          "slug": "steflos_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "steflos_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "steflos_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "steflos_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "steflos_set": {
+      "parts": [
+        {
+          "slug": "steflos_barrel",
+          "need": 1
+        },
+        {
+          "slug": "steflos_receiver",
+          "need": 1
+        },
+        {
+          "slug": "steflos_stock",
+          "need": 1
+        }
+      ]
+    },
+    "stradavar_prime_set": {
+      "parts": [
+        {
+          "slug": "stradavar_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "stradavar_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "stradavar_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "stradavar_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "stropha_set": {
+      "parts": [
+        {
+          "slug": "stropha_barrel",
+          "need": 1
+        },
+        {
+          "slug": "stropha_blade",
+          "need": 1
+        },
+        {
+          "slug": "stropha_receiver",
+          "need": 1
+        },
+        {
+          "slug": "stropha_stock",
+          "need": 1
+        }
+      ]
+    },
+    "strun_prime_set": {
+      "parts": [
+        {
+          "slug": "strun_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "strun_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "strun_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "strun_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "strun_wraith_set": {
+      "parts": [
+        {
+          "slug": "strun_wraith_barrel",
+          "need": 1
+        },
+        {
+          "slug": "strun_wraith_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "strun_wraith_receiver",
+          "need": 1
+        },
+        {
+          "slug": "strun_wraith_stock",
+          "need": 1
+        }
+      ]
+    },
+    "styanax_prime_set": {
+      "parts": [
+        {
+          "slug": "styanax_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "styanax_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "styanax_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "styanax_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "suda_armor_set": {
+      "parts": [
+        {
+          "slug": "suda_arm_spurs",
+          "need": 1
+        },
+        {
+          "slug": "suda_chest_piece",
+          "need": 1
+        },
+        {
+          "slug": "suda_leg_spurs",
+          "need": 1
+        }
+      ]
+    },
+    "sybaris_prime_set": {
+      "parts": [
+        {
+          "slug": "sybaris_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "sybaris_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "sybaris_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "sybaris_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "tatsu_prime_set": {
+      "parts": [
+        {
+          "slug": "tatsu_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "tatsu_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "tatsu_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "tekko_prime_set": {
+      "parts": [
+        {
+          "slug": "tekko_prime_blade",
+          "need": 2
+        },
+        {
+          "slug": "tekko_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "tekko_prime_gauntlet",
+          "need": 2
+        }
+      ]
+    },
+    "tenora_prime_set": {
+      "parts": [
+        {
+          "slug": "tenora_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "tenora_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "tenora_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "tenora_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "tiberon_prime_set": {
+      "parts": [
+        {
+          "slug": "tiberon_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "tiberon_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "tiberon_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "tiberon_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "tigris_prime_set": {
+      "parts": [
+        {
+          "slug": "tigris_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "tigris_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "tigris_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "tigris_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "tipedo_prime_set": {
+      "parts": [
+        {
+          "slug": "tipedo_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "tipedo_prime_handle",
+          "need": 1
+        },
+        {
+          "slug": "tipedo_prime_ornament",
+          "need": 2
+        }
+      ]
+    },
+    "titania_prime_set": {
+      "parts": [
+        {
+          "slug": "titania_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "titania_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "titania_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "titania_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "trinity_prime_set": {
+      "parts": [
+        {
+          "slug": "trinity_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "trinity_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "trinity_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "trinity_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "trumna_prime_set": {
+      "parts": [
+        {
+          "slug": "trumna_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "trumna_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "trumna_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "trumna_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "twin_vipers_wraith_set": {
+      "parts": [
+        {
+          "slug": "twin_vipers_wraith_barrels",
+          "need": 1
+        },
+        {
+          "slug": "twin_vipers_wraith_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "twin_vipers_wraith_link",
+          "need": 1
+        },
+        {
+          "slug": "twin_vipers_wraith_receivers",
+          "need": 1
+        }
+      ]
+    },
+    "vadarya_prime_set": {
+      "parts": [
+        {
+          "slug": "vadarya_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "vadarya_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "vadarya_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "vadarya_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "valkyr_prime_set": {
+      "parts": [
+        {
+          "slug": "valkyr_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "valkyr_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "valkyr_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "valkyr_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "vasto_prime_set": {
+      "parts": [
+        {
+          "slug": "vasto_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "vasto_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "vasto_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "vauban_prime_set": {
+      "parts": [
+        {
+          "slug": "vauban_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "vauban_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "vauban_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "vauban_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "vectis_prime_set": {
+      "parts": [
+        {
+          "slug": "vectis_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "vectis_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "vectis_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "vectis_prime_stock",
+          "need": 1
+        }
+      ]
+    },
+    "velocitus_set": {
+      "parts": [
+        {
+          "slug": "velocitus_barrel",
+          "need": 1
+        },
+        {
+          "slug": "velocitus_receiver",
+          "need": 1
+        },
+        {
+          "slug": "velocitus_stock",
+          "need": 1
+        }
+      ]
+    },
+    "velox_prime_set": {
+      "parts": [
+        {
+          "slug": "velox_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "velox_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "velox_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "velox_set": {
+      "parts": [
+        {
+          "slug": "velox_barrel",
+          "need": 1
+        },
+        {
+          "slug": "velox_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "venato_prime_set": {
+      "parts": [
+        {
+          "slug": "venato_prime_blade",
+          "need": 1
+        },
+        {
+          "slug": "venato_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "venato_prime_handle",
+          "need": 1
+        }
+      ]
+    },
+    "venka_prime_set": {
+      "parts": [
+        {
+          "slug": "venka_prime_blades",
+          "need": 2
+        },
+        {
+          "slug": "venka_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "venka_prime_gauntlet",
+          "need": 2
+        }
+      ]
+    },
+    "vesper_77_set": {
+      "parts": [
+        {
+          "slug": "vesper_77_barrel",
+          "need": 1
+        },
+        {
+          "slug": "vesper_77_handle",
+          "need": 1
+        },
+        {
+          "slug": "vesper_77_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "voidrig_set": {
+      "parts": [
+        {
+          "slug": "voidrig_capsule",
+          "need": 1
+        },
+        {
+          "slug": "voidrig_casing",
+          "need": 1
+        },
+        {
+          "slug": "voidrig_engine",
+          "need": 1
+        },
+        {
+          "slug": "voidrig_weapon_pod",
+          "need": 1
+        }
+      ]
+    },
+    "volnus_prime_set": {
+      "parts": [
+        {
+          "slug": "volnus_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "volnus_prime_handle",
+          "need": 1
+        },
+        {
+          "slug": "volnus_prime_head",
+          "need": 1
+        }
+      ]
+    },
+    "volt_prime_set": {
+      "parts": [
+        {
+          "slug": "volt_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "volt_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "volt_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "volt_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "voruna_prime_set": {
+      "parts": [
+        {
+          "slug": "voruna_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "voruna_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "voruna_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "voruna_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "wisp_prime_set": {
+      "parts": [
+        {
+          "slug": "wisp_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wisp_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wisp_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wisp_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "wolf_sledge_set": {
+      "parts": [
+        {
+          "slug": "wolf_sledge_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wolf_sledge_handle",
+          "need": 1
+        },
+        {
+          "slug": "wolf_sledge_head",
+          "need": 1
+        },
+        {
+          "slug": "wolf_sledge_motor",
+          "need": 1
+        }
+      ]
+    },
+    "wukong_prime_set": {
+      "parts": [
+        {
+          "slug": "wukong_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wukong_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wukong_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wukong_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "wyrm_prime_set": {
+      "parts": [
+        {
+          "slug": "wyrm_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "wyrm_prime_carapace",
+          "need": 1
+        },
+        {
+          "slug": "wyrm_prime_cerebrum",
+          "need": 1
+        },
+        {
+          "slug": "wyrm_prime_systems",
+          "need": 1
+        }
+      ]
+    },
+    "xaku_prime_set": {
+      "parts": [
+        {
+          "slug": "xaku_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "xaku_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "xaku_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "xaku_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "xiphos_set": {
+      "parts": [
+        {
+          "slug": "xiphos_avionics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "xiphos_engines_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "xiphos_fuselage_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "yareli_prime_set": {
+      "parts": [
+        {
+          "slug": "yareli_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "yareli_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "yareli_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "yareli_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "zakti_prime_set": {
+      "parts": [
+        {
+          "slug": "zakti_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "zakti_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "zakti_prime_receiver",
+          "need": 1
+        }
+      ]
+    },
+    "zephyr_prime_set": {
+      "parts": [
+        {
+          "slug": "zephyr_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "zephyr_prime_chassis_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "zephyr_prime_neuroptics_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "zephyr_prime_systems_blueprint",
+          "need": 1
+        }
+      ]
+    },
+    "zhuge_prime_set": {
+      "parts": [
+        {
+          "slug": "zhuge_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "zhuge_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "zhuge_prime_grip",
+          "need": 1
+        },
+        {
+          "slug": "zhuge_prime_receiver",
+          "need": 1
+        },
+        {
+          "slug": "zhuge_prime_string",
+          "need": 1
+        }
+      ]
+    },
+    "zylok_prime_set": {
+      "parts": [
+        {
+          "slug": "zylok_prime_barrel",
+          "need": 1
+        },
+        {
+          "slug": "zylok_prime_blueprint",
+          "need": 1
+        },
+        {
+          "slug": "zylok_prime_receiver",
+          "need": 1
+        }
+      ]
+    }
+  }
+}

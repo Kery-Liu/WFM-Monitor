@@ -74,3 +74,17 @@ console.log(`\n— 重复 slug —\n${dup.length ? dup.map(([s, n]) => `${s}×${
 // 汇总
 const issues = noZh.length + dup.length + missing.length;
 console.log(`\n结论：${issues === 0 ? '未发现结构性问题' : `发现 ${issues} 处需关注项（见上）`}。`);
+
+// 7. 随包配方覆盖率：清单里有套装、配方库里没有 → 散件窗口会退回联网取件数
+const recipeFile = path.join(__dirname, '..', 'assets', 'set-recipes.json');
+try {
+  const recipes = JSON.parse(fs.readFileSync(recipeFile, 'utf8'));
+  const setSlugs = items.filter((i) => /_set$/.test(i.slug)).map((i) => i.slug);
+  const gap = setSlugs.filter((s) => !recipes.sets || !recipes.sets[s]);
+  const ageDays = Math.round((Date.now() - (recipes.fetchedAt || 0)) / 86400000);
+  console.log(`\n— 套装配方 —\n${Object.keys(recipes.sets || {}).length} 个套装，${ageDays} 天前生成；缺 ${gap.length} 个${gap.length ? '：' + gap.slice(0, 8).join(', ') : ''}`);
+  if (gap.length) console.log('  建议重新生成：npm run seed:recipes');
+  else if (ageDays > 90) console.log('  已超过 90 天未更新，新 Prime 会走联网兜底');
+} catch (e) {
+  console.log('\n— 套装配方 —\n✗ 读不到 assets/set-recipes.json，散件件数将全部走联网：npm run seed:recipes');
+}
