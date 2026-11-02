@@ -1,6 +1,6 @@
 {
   "name": "wfm-monitor",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Warframe Market 价格监控与通知桌面应用 / Price watcher & notifier for warframe.market",
   "main": "src/main/main.js",
   "scripts": {
@@ -12,6 +12,7 @@
     "verify:build": "node scripts/verify-build.js",
     "audit": "node scripts/audit-catalog.js",
     "seed": "node scripts/build-seed.js",
+    "seed:recipes": "node scripts/build-set-recipes.js",
     "test:realtime": "node scripts/test-realtime.js",
     "test:cooldown": "node scripts/test-cooldown.js",
     "test:disable": "node scripts/test-disable.js",
@@ -21,6 +22,10 @@
     "test:control": "node scripts/test-control.js",
     "test:update": "node scripts/test-update.js",
     "test:budget": "node scripts/test-budget.js",
+    "test:rank": "node scripts/test-rank.js",
+    "test:parts": "node scripts/test-parts-qty.js",
+    "test:firstrun": "node scripts/test-firstrun.js",
+    "test:quick": "node scripts/test-quick.js",
     "test:ui": "node scripts/test-ui.js"
   },
   "author": "Kery",
@@ -49,7 +54,7 @@
     "files": [
       "src/**/*",
       "assets/icon.png",
-      "assets/catalog.seed.json",
+      "assets/*.json",
       "package.json",
       "!**/*.map",
       "!**/node_modules/**/{test,__tests__,tests,example,examples}/**",
