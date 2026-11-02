@@ -24,8 +24,7 @@ const S = {
   theme: 'auto',
   effectiveTheme: 'dark',
   // ---- 详情页挂单面板 ----
-  detailFit: true, // 是否「精确撑满」模式（矮窗口下退回块布局）
-  detailRows: 10, // 当前能塞下多少行
+  detailRows: 6, // 当前能塞下多少行（只有它随窗口高度变）
   detailRowH: 0, // 实测行高，用于换算
   detailAnimating: false, // 放大/收起动画进行中：期间挂起整页重建
   detailRenderQueued: false,
@@ -1056,7 +1055,6 @@ function renderDetail() {
         </span>
       </div>
       <div class="panel-body flush" id="orders-body"></div>
-      <div class="panel-foot" id="orders-foot"></div>
     </div>
   `;
 
@@ -1122,59 +1120,52 @@ function syncDetailRows(v) {
   return S.detailOrders;
 }
 
-/** 量一次可用高度，算出能塞几行。返回 null 表示现在量不了（隐藏 / 太矮） */
+/** 量一次可用高度，算出能塞几行。只有一种布局，返回 null 仅表示现在量不了（隐藏中） */
 function detailMetrics() {
   const pane = $('#pane-detail');
   const body = $('#orders-body');
   if (!pane || !body || !pane.classList.contains('active')) return null;
-  if (!S.detailFit) return null;
   const thead = body.querySelector('thead');
   const row = body.querySelector('tbody tr');
   const H = body.clientHeight;
-  if (!H || H < 80) return null;
+  if (!H) return null;
   const rowH = (row && row.getBoundingClientRect().height) || S.detailRowH || 37;
   const headH = (thead && thead.getBoundingClientRect().height) || 32;
-  // 减 1px 安全量：clientHeight 取整、行高可能是 36.5，不减会溢出半像素顶出滚动条
+  // 减 1px 安全量：clientHeight 取整、行高可能是 36.5，不减会溢出半像素顶出滚动条。
+  // 下限 1 行：窗口再矮也要留一条，不能把面板压成 0 高再被 CSS 的 min-height 顶出来。
   const rows = Math.max(1, Math.floor((H - headH - 1) / rowH));
   return { rows, rowH };
 }
 
-/** 行数跟着可用高度走；只在真的变了才重绘 tbody，避免轮询抖动 */
+/**
+ * 行数跟着可用高度走；只在真的变了才重绘 tbody。
+ * **绝不切换布局模式** —— 之前「矮到 3 行以下就换块布局」的分支会在
+ * 测量↔换布局之间来回跳，表现为窗口下沿反复弹跳。
+ */
 function syncDetailFit(force) {
-  const pane = $('#pane-detail');
-  if (!pane || S.tab !== 'detail') return;
+  if (S.tab !== 'detail') return;
   const m = detailMetrics();
-  if (!m) {
-    // 矮到塞不下 3 行 → 退回「块布局 + 页面滚动」，行数交给 CSS 自然撑开
-    if (!S.detailFit) {
-      S.detailFit = true;
-      pane.classList.remove('no-fit');
-      paintOrdersBody();
-    }
-    return;
-  }
-  if (m.rows < 3) {
-    S.detailFit = false;
-    pane.classList.add('no-fit');
-    S.detailRows = 10;
-    paintOrdersBody();
-    return;
-  }
-  if (!S.detailFit) {
-    S.detailFit = true;
-    pane.classList.remove('no-fit');
-  }
+  if (!m) return;
   S.detailRowH = m.rowH;
   if (!force && m.rows === S.detailRows) return;
   S.detailRows = m.rows;
   paintOrdersBody();
 }
 
-/** 要显示多少行：拟合行数与用户「显示更多」取大，再由已加载条数封顶 */
+function isOrdersExpanded(v) {
+  return !!(v && S.ordersExpand.id === v.id && S.ordersExpand.on);
+}
+
+/**
+ * 要显示多少行：
+ *   未放大 → 正好塞满可用高度的行数（最后一栏是真实订单）
+ *   放大   → 至少是「塞满行数」与「用户点过显示更多的条数」的较大值
+ * 两种情况都由已加载条数封顶。
+ */
 function detailShownCount(v) {
   const st = S.detailOrders;
-  const fit = S.detailFit ? S.detailRows : 10;
-  const want = Math.max(fit, S.detailWant || 0);
+  const fit = Math.max(1, S.detailRows);
+  const want = isOrdersExpanded(v) ? Math.max(fit, S.detailWant || 0) : fit;
   return Math.max(0, Math.min(st.rows.length, want));
 }
 
@@ -1184,38 +1175,24 @@ function paintOrdersBody() {
   const body = $('#orders-body');
   if (!body) return;
   const st = S.detailOrders;
-  const rows = st.rows.slice(0, detailShownCount(v));
-  body.innerHTML = ordersTable(v.snapshot || {}, v.target, rows);
-  paintOrdersFoot(v, rows.length);
-}
-
-function paintOrdersFoot(v, shown) {
-  const foot = $('#orders-foot');
-  if (!foot) return;
-  const st = S.detailOrders;
-  const en = isEN();
-  if (!st.total) {
-    foot.innerHTML = '';
-    return;
-  }
-  if (st.loading) {
-    foot.innerHTML = `<span class="spin"></span><span class="note">${en ? 'Loading…' : '加载中…'}</span>`;
-    return;
-  }
-  const shownN = shown == null ? detailShownCount(v) : shown;
-  const more = shownN < st.total;
-  foot.innerHTML = `
-    ${more ? `<button type="button" class="btn sm ghost" id="btn-orders-more">${en ? 'Show more' : '显示更多'}</button>` : `<span class="note">${en ? 'All shown' : '已显示全部'}</span>`}
-    <span class="note">${shownN} / ${st.total} 条</span>`;
+  const shown = detailShownCount(v);
+  const expanded = isOrdersExpanded(v);
+  body.innerHTML = ordersTable(v.snapshot || {}, v.target, st.rows.slice(0, shown), {
+    // 「显示更多」只在放大态出现，且是表格的最后一行
+    more: expanded && (shown < st.total || st.loading),
+    loading: st.loading,
+  });
+  // 收起态只是把行数收回去，滚动位置一并复位，避免下次展开停在半空
+  if (!expanded && body.scrollTop) body.scrollTop = 0;
 }
 
 /** 从主进程的 rawCache 里再取一批（零 HTTP） */
-async function loadMoreOrders(v, want) {
+async function loadMoreOrders(v) {
   const st = S.detailOrders;
   if (!v || st.loading) return;
-  const limit = Math.min(200, Math.max(DETAIL_PAGE, Number(want) || st.rows.length + DETAIL_PAGE));
+  const limit = Math.min(200, Math.max(DETAIL_PAGE, st.rows.length + DETAIL_PAGE));
   st.loading = true;
-  paintOrdersFoot(v);
+  paintOrdersBody();
   try {
     const r = await api.ordersPage(v.id, { offset: 0, limit });
     if (S.detailOrders !== st) return; // 期间换了目标，丢弃
@@ -1405,39 +1382,48 @@ function attrName(slug) {
   return isEN() ? (a.en || a.zh || slug) : (a.zh || a.en || slug);
 }
 
-function ordersTable(snap, t, rowsIn) {
+function ordersTable(snap, t, rowsIn, opts) {
+  const o = opts || {};
   const rows = rowsIn || snap.top || [];
   if (!rows.length) {
     return '<div class="empty compact"><p>当前没有符合筛选条件的挂单</p></div>';
   }
+  /** 「显示更多」是表格最后一行，只在放大态出现 */
+  const moreRow = (cols) => {
+    if (!o.more) return '';
+    const inner = o.loading
+      ? `<span class="more-btn"><span class="spin"></span>${isEN() ? 'Loading…' : '加载中…'}</span>`
+      : `<button type="button" class="more-btn" data-more="1">${isEN() ? 'Show more' : '显示更多'}</button>`;
+    return `<tr class="more-row"><td colspan="${cols}">${inner}</td></tr>`;
+  };
   const statusText = { ingame: '游戏中', online: '在线', offline: '离线' };
   if (t.kind === 'auction') {
     return `<table class="grid">
       <thead><tr><th>价格</th><th>词条</th><th>洗练</th><th>段位</th><th>卖家</th><th>上架</th><th></th></tr></thead>
-      <tbody>${rows.map((o) => `<tr>
-        <td class="price num">${p(o.platinum)}</td>
-        <td class="cell-sub">${(o.attributes || []).map((a) => `${a.value > 0 ? '+' : ''}${a.value}% ${esc(attrName(a.url_name))}`).join('<br/>') || '--'}</td>
-        <td class="num">${o.reRolls ?? '--'}</td>
-        <td class="num">${o.mastery ?? '--'}</td>
-        <td><span class="status-dot ${esc(o.user.status)}"></span>${esc(o.user.name)}</td>
-        <td class="note">${esc(ago(Date.parse(o.created)))}</td>
-        <td><button class="btn sm ghost copy-row" data-oid="${esc(o.id)}" title="复制私聊文案">复制</button></td>
-      </tr>`).join('')}</tbody>
+      <tbody>${rows.map((o2) => `<tr>
+        <td class="price num">${p(o2.platinum)}</td>
+        <td class="cell-sub">${(o2.attributes || []).map((a) => `${a.value > 0 ? '+' : ''}${a.value}% ${esc(attrName(a.url_name))}`).join('<br/>') || '--'}</td>
+        <td class="num">${o2.reRolls ?? '--'}</td>
+        <td class="num">${o2.mastery ?? '--'}</td>
+        <td><span class="status-dot ${esc(o2.user.status)}"></span>${esc(o2.user.name)}</td>
+        <td class="note">${esc(ago(Date.parse(o2.created)))}</td>
+        <td><button class="btn sm ghost copy-row" data-oid="${esc(o2.id)}" title="复制私聊文案">复制</button></td>
+      </tr>`).join('')}${moreRow(7)}</tbody>
     </table>`;
   }
   const ranked = isRankableItem(t);
   return `<table class="grid">
     <thead><tr><th>价格</th>${ranked ? '<th>等级</th>' : ''}<th>数量</th><th>卖家</th><th>状态</th><th>信誉</th><th>更新</th><th></th></tr></thead>
-    <tbody>${rows.map((o) => `<tr>
-      <td class="price num">${p(o.platinum)}</td>
-      ${ranked ? `<td class="num ${RELIC_KEYS.includes(o.subtype) ? 'goldish' : ''}">${esc(rankLabel(o))}</td>` : ''}
-      <td class="num">${o.quantity}${o.perTrade ? `<span class="muted"> /${o.perTrade}</span>` : ''}</td>
-      <td>${esc(o.user.name)}</td>
-      <td><span class="status-dot ${esc(o.user.status)}"></span>${esc(statusText[o.user.status] || o.user.status)}</td>
-      <td class="num muted">${o.user.reputation ?? '--'}</td>
-      <td class="note">${esc(ago(Date.parse(o.updatedAt)))}</td>
-      <td><button class="btn sm ghost copy-row" data-oid="${esc(o.id)}" title="复制私聊文案">复制</button></td>
-    </tr>`).join('')}</tbody>
+    <tbody>${rows.map((x) => `<tr>
+      <td class="price num">${p(x.platinum)}</td>
+      ${ranked ? `<td class="num ${RELIC_KEYS.includes(x.subtype) ? 'goldish' : ''}">${esc(rankLabel(x))}</td>` : ''}
+      <td class="num">${x.quantity}${x.perTrade ? `<span class="muted"> /${x.perTrade}</span>` : ''}</td>
+      <td>${esc(x.user.name)}</td>
+      <td><span class="status-dot ${esc(x.user.status)}"></span>${esc(statusText[x.user.status] || x.user.status)}</td>
+      <td class="num muted">${x.user.reputation ?? '--'}</td>
+      <td class="note">${esc(ago(Date.parse(x.updatedAt)))}</td>
+      <td><button class="btn sm ghost copy-row" data-oid="${esc(x.id)}" title="复制私聊文案">复制</button></td>
+    </tr>`).join('')}${moreRow(ranked ? 8 : 7)}</tbody>
   </table>`;
 }
 
@@ -1455,7 +1441,7 @@ function bindDetail(v) {
       toggleOrdersExpand(v);
       return;
     }
-    if (e.target.closest('#btn-orders-more')) {
+    if (e.target.closest('[data-more]')) {
       loadMoreOrders(v);
       return;
     }
@@ -1471,7 +1457,9 @@ function bindDetail(v) {
   if (body) {
     body.onscroll = () => {
       if (!pane.classList.contains('is-expanded')) return;
+      if (S.detailOrders.loading) return;
       if (body.scrollTop + body.clientHeight < body.scrollHeight - 24) return;
+      if (detailShownCount(v) >= S.detailOrders.total) return;
       loadMoreOrders(v);
     };
   }

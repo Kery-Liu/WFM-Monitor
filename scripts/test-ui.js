@@ -22,15 +22,16 @@ const evalFile = path.join(tmpDir, 'eval-test-ui.js');
 const SCRIPT = String.raw`(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const now = Date.now();
-  const ord = (base) => [1, 2, 3].map((i) => ({
-    id: 'o' + i, platinum: base + i - 1, quantity: 3, perTrade: 1,
-    user: { name: 'Player' + i, status: 'ingame', reputation: 10 * i },
-    updatedAt: new Date(now - i * 60000).toISOString(),
+  // 14 条已加载、总共 42 条：模拟「快照只带前 N 条，还有更多在 rawCache 里」
+  const ord = (base) => Array.from({ length: 14 }, (_, k) => ({
+    id: 'o' + k, platinum: base + k, quantity: 3, perTrade: 1, rank: k % 11, subtype: 'regular',
+    user: { name: 'Player' + k, status: 'ingame', reputation: 10 * k },
+    updatedAt: new Date(now - (k + 1) * 60000).toISOString(),
   }));
   S.targets = [
     { id: 't1', label: 'A', state: 'trigger', failures: 0, nextInMs: 53000, lastSuccessAt: now - 2000, lastError: null,
       target: { id: 't1', kind: 'market', nameZh: 'A 物品', nameEn: 'Item A', slug: 'item_a', targetPrice: 200, direction: 'buy', enabled: true, intervalSec: 60, buyerFilter: 'ingame', minQuantity: 1, confirmRounds: 1 },
-      snapshot: { bestPrice: 59, matched: true, delta: 141, totalEligible: 3, bestOrder: ord(59)[0], top: ord(59) },
+      snapshot: { bestPrice: 59, matched: true, delta: 141, totalEligible: 42, bestOrder: ord(59)[0], top: ord(59) },
       history: [{ p: 62 }, { p: 60 }, { p: 59 }] },
     { id: 't2', label: 'B', state: 'ok', failures: 0, nextInMs: 20000, lastSuccessAt: now - 9000, lastError: null,
       target: { id: 't2', kind: 'market', nameZh: 'B 物品', nameEn: 'Item B', slug: 'item_b', targetPrice: 15, direction: 'sell', enabled: false, intervalSec: 30, buyerFilter: 'all', minQuantity: 1, confirmRounds: 1 },
@@ -317,12 +318,12 @@ const SCRIPT = String.raw`(async () => {
   // ---- v1.3.0 挂单面板：精确撑满 / 无「前 10」/ 放大收起 ----
   S.selectedId = 't1';
   S.tab = 'detail';
-  S.orderExpand = null;
+  S.ordersExpand = { id: null, on: false };
   S.detailWant = 0;
-  S.detailFit = true;
+  S.detailOrders = { id: null, sig: '', rows: [], total: 0, loading: false };
   renderTabs();
   renderDetail();
-  await wait(160);
+  await wait(200);
   const paneEl = document.getElementById('pane-detail');
   const ordersPanel = document.getElementById('orders-panel');
   const ordersBody = document.getElementById('orders-body');
@@ -339,10 +340,17 @@ const SCRIPT = String.raw`(async () => {
       document.getElementById('btn-orders-expand').compareDocumentPosition(document.getElementById('orders-note')) & Node.DOCUMENT_POSITION_FOLLOWING));
   ck('放大图标无边框', cs(document.getElementById('btn-orders-expand'), 'borderTopWidth') === '0px',
     cs(document.getElementById('btn-orders-expand'), 'borderTopWidth'));
-  ck('底部有「显示更多」或「已显示全部」', /显示更多|已显示全部/.test(document.getElementById('orders-foot').textContent),
-    document.getElementById('orders-foot').textContent.trim());
-  ck('行数按可用高度算（不是固定 10）', S.detailRows !== 10 || S.detailFit === false,
+  const bodyRows = () => Array.from(document.querySelectorAll('#orders-body tbody tr'));
+  ck('未放大时没有「显示更多」', !document.querySelector('#orders-body .more-row') && !document.getElementById('orders-foot'),
+    document.querySelectorAll('#orders-body .more-row').length + ' more rows');
+  ck('未放大时最后一栏是真实订单',
+    bodyRows().length > 0 && !!bodyRows()[bodyRows().length - 1].querySelector('.copy-row'),
+    bodyRows().length + ' rows');
+  ck('未放大时行数 = 可用行数', bodyRows().length === S.detailRows,
+    bodyRows().length + ' vs ' + S.detailRows);
+  ck('行数按可用高度算（不是固定 10）', S.detailRows !== 10,
     'rows=' + S.detailRows + ' bodyH=' + ordersBody.clientHeight + ' rowH=' + S.detailRowH);
+  const collapsedRows = bodyRows().length;
 
   // 展开：上方三块收起、面板铺满、图标切换
   document.getElementById('btn-orders-expand').click();
@@ -355,6 +363,10 @@ const SCRIPT = String.raw`(async () => {
   ck('展开后表体可滚动', cs(ordersBody, 'overflowY') === 'auto', cs(ordersBody, 'overflowY'));
   ck('收起图标已显示', getComputedStyle(document.querySelector('#btn-orders-expand .only-expanded')).display !== 'none');
   ck('详情页仍无页面级滚动条', paneEl.scrollHeight <= paneEl.clientHeight + 1);
+  const expRows = bodyRows();
+  ck('放大后「显示更多」在最后一栏', expRows.length > 0 && expRows[expRows.length - 1].classList.contains('more-row'),
+    expRows.length + ' rows');
+  ck('放大后行数多于未放大时', expRows.length > collapsedRows, expRows.length + ' vs ' + collapsedRows);
 
   // 收起
   document.getElementById('btn-orders-expand').click();
@@ -362,6 +374,26 @@ const SCRIPT = String.raw`(async () => {
   ck('收起后上方区块恢复', document.getElementById('detail-top').getBoundingClientRect().height > 40,
     Math.round(document.getElementById('detail-top').getBoundingClientRect().height));
   ck('收起后标记已移除', !paneEl.classList.contains('is-expanded'));
+  ck('收起后「显示更多」消失', !document.querySelector('#orders-body .more-row'));
+
+  // ---- v1.3.0 极矮窗口：只减行数，不换布局、不弹跳 ----
+  {
+    const realH = ordersBody.clientHeight;
+    try {
+      Object.defineProperty(ordersBody, 'clientHeight', { value: 12, configurable: true });
+    } catch (_) {}
+    syncDetailFit(true);
+    ck('极矮窗口仍保留至少一行', S.detailRows === 1, 'rows=' + S.detailRows);
+    ck('极矮窗口不切换布局模式（无弹跳）', !paneEl.classList.contains('no-fit'));
+    const stable = S.detailRows;
+    syncDetailFit(true); syncDetailFit(true); syncDetailFit(true);
+    ck('连续测量结果稳定', S.detailRows === stable, S.detailRows + ' vs ' + stable);
+    try { delete ordersBody.clientHeight; } catch (_) {}
+    Object.defineProperty(ordersBody, 'clientHeight', { value: realH, configurable: true });
+    syncDetailFit(true);
+    ck('恢复正常高度后行数回来', S.detailRows > 1, 'rows=' + S.detailRows);
+    delete ordersBody.clientHeight;
+  }
 
   // 轮询重绘不会把展开态冲掉
   document.getElementById('btn-orders-expand').click();

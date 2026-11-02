@@ -120,6 +120,7 @@
   function summaryHtml(data) {
     const t = data.totals || {};
     const bits = [];
+    // 只给「合计」和「与整套的差价」：单价相加那个口径会误导（双持武器会掉一半），不展示
     if (t.setPrice != null) bits.push(L(`整套 ${t.setPrice}p`, `Set ${t.setPrice}p`));
     if (t.partsSum != null) bits.push(L(`散件合计 ${t.partsSum}p`, `Parts total ${t.partsSum}p`));
     if (t.diff != null) {
@@ -129,9 +130,6 @@
           ? `<b class="teal">${L(`买散件省 ${-t.diff}p`, `Parts cheaper by ${-t.diff}p`)}</b>`
           : `<b class="gold">${L(`买整套省 ${t.diff}p`, `Set cheaper by ${t.diff}p`)}</b>`
       );
-    }
-    if (t.multiplied && t.rawSum != null) {
-      bits.push(`<span class="muted">${L(`已按件数乘算（单价相加为 ${t.rawSum}p）`, `multiplied by needed copies (raw sum ${t.rawSum}p)`)}</span>`);
     }
     if (t.missing) bits.push(L(`缺 ${t.missing} 件数据`, `${t.missing} missing`));
     return bits.join(' · ');

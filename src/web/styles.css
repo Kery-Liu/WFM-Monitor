@@ -871,15 +871,21 @@ select { cursor: pointer; }
  * 为什么只改 #pane-detail：.pane 是四个页面共用的（flex:1 + overflow-y:auto）。
  * 详情页要「刚好撑满且不出现页面滚动条」，必须让内部改成确定高度的 flex 列，
  * 由 .panel-orders 的 flex:1 吃掉剩余空间——不靠手工累加高度，也就没有累计误差。
+ *
+ * 重要：这里**不按窗口高度切换布局模式**。之前的 .no-fit 分支会在「测量 → 换布局 →
+ * 尺寸变化 → 再测量」之间来回跳，窗口变矮时下沿反复弹跳。现在只有一种布局，
+ * 唯一随高度变化的是挂单行数（最少 1 行）。
  */
-#pane-detail.active { display: flex; flex-direction: column; overflow: hidden; }
+#pane-detail.active { display: flex; flex-direction: column; overflow-y: auto; }
 #pane-detail > .empty { flex: 1; }
 
 #pane-detail .detail-top { flex: none; min-height: 0; overflow: clip; }
 
 #pane-detail .panel-orders {
-  flex: 1 1 auto; min-height: 0; margin-bottom: 0;
+  flex: 1 1 auto; margin-bottom: 0;
   display: flex; flex-direction: column;
+  /* 表头 34 + 一行 44 + 面板头 44 = 122，再加 2px 余量：窗口再矮也留得住一行 */
+  min-height: 124px;
 }
 #pane-detail .panel-orders > .panel-head { flex: none; }
 #pane-detail .panel-orders > .panel-body {
@@ -888,16 +894,20 @@ select { cursor: pointer; }
 }
 #pane-detail.is-expanded .panel-orders > .panel-body { overflow-y: auto; }
 #pane-detail .panel-orders thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
-#pane-detail .panel-orders > .panel-foot { flex: none; }
+
+/* 「显示更多」是表格的最后一行，不是面板外的横条 —— 只在放大态出现 */
+#pane-detail .more-row td { padding: 0; border-bottom: 0; }
+#pane-detail .more-row .more-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+  width: 100%; padding: var(--s-3) var(--s-4);
+  background: transparent; border: 0; color: var(--muted);
+  font: inherit; font-size: var(--fs-sm); cursor: pointer;
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+#pane-detail .more-row .more-btn:hover { color: var(--text); background: var(--hover); }
 
 /* 展开态的终值由 CSS 兜住，动画期间由内联高度接管 */
 #pane-detail.is-expanded .detail-top { height: 0; overflow: hidden; opacity: 0; }
-
-/* 矮窗口降级：回到「块布局 + 页面滚动」，宁可有滚动条也不挤成一条缝 */
-#pane-detail.no-fit.active { display: block; overflow-y: auto; }
-#pane-detail.no-fit .detail-top { height: auto; opacity: 1; overflow: visible; }
-#pane-detail.no-fit .panel-orders { flex: none; display: block; }
-#pane-detail.no-fit .panel-orders > .panel-body { overflow: visible; }
 
 .panel-foot {
   display: flex; align-items: center; justify-content: center; gap: var(--s-3);
@@ -920,15 +930,7 @@ select { cursor: pointer; }
 #pane-detail.is-expanded .icon-btn .only-collapsed { display: none; }
 #pane-detail.is-expanded .icon-btn .only-expanded { display: block; }
 
-/* 走势图高度跟随窗口：窗口矮就把图压扁，把高度让给挂单列表。
-   计算口径：pane = 100vh − 54(顶栏) − 40(内边距)，留给图的就是「pane − 上方固定块 − 挂单最小块」。 */
-#pane-detail .chart-box { height: clamp(96px, calc(100vh - 740px), 200px); }
-
-/* 矮窗口：指标格收紧一档，先保住挂单行数 */
-@media (max-height: 760px) {
-  #pane-detail .stat { padding: var(--s-3) var(--s-4); }
-  #pane-detail .stat b { font-size: var(--fs-xl); }
-}
+/* 走势图固定 200px：窗口变矮时只减挂单行数，不动它（压扁走势图会让曲线失真） */
 
 /* ---------------- 快速查询 ---------------- */
 #pane-quick.active { display: flex; flex-direction: column; gap: var(--s-4); overflow: hidden; }
