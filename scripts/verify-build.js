@@ -25,6 +25,8 @@ const REQUIRED = [
   'src/web/index.html',
   'assets/icon.png',
   'assets/catalog.seed.json',
+  // 套装配方：缺了不会崩，但散件窗口会退回联网取件数（静默变慢），所以必须在产物里
+  'assets/set-recipes.json',
 ];
 
 if (!fs.existsSync(appDir)) {

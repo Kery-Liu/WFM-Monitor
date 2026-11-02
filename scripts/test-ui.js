@@ -314,6 +314,174 @@ const SCRIPT = String.raw`(async () => {
   delete t0.schedule;
   S.settings.schedule = { auto: true };
 
+  // ---- v1.3.0 挂单面板：精确撑满 / 无「前 10」/ 放大收起 ----
+  S.selectedId = 't1';
+  S.tab = 'detail';
+  S.orderExpand = null;
+  S.detailWant = 0;
+  S.detailFit = true;
+  renderTabs();
+  renderDetail();
+  await wait(160);
+  const paneEl = document.getElementById('pane-detail');
+  const ordersPanel = document.getElementById('orders-panel');
+  const ordersBody = document.getElementById('orders-body');
+  const paneRect = paneEl.getBoundingClientRect();
+  const panelRect = ordersPanel.getBoundingClientRect();
+  ck('挂单面板底边贴住详情页底部（≤2px）', Math.abs(panelRect.bottom - (paneRect.bottom - parseFloat(getComputedStyle(paneEl).paddingBottom || 0))) <= 2,
+    Math.round(panelRect.bottom) + ' vs ' + Math.round(paneRect.bottom));
+  ck('详情页不出现页面级滚动条', paneEl.scrollHeight <= paneEl.clientHeight + 1,
+    paneEl.scrollHeight + '/' + paneEl.clientHeight);
+  ck('标题已去掉「前 10」', !/前\s*10/.test(document.querySelector('#orders-panel .panel-head span').textContent),
+    document.querySelector('#orders-panel .panel-head span').textContent);
+  ck('放大图标在「最后更新」左侧',
+    !!(document.getElementById('btn-orders-expand') &&
+      document.getElementById('btn-orders-expand').compareDocumentPosition(document.getElementById('orders-note')) & Node.DOCUMENT_POSITION_FOLLOWING));
+  ck('放大图标无边框', cs(document.getElementById('btn-orders-expand'), 'borderTopWidth') === '0px',
+    cs(document.getElementById('btn-orders-expand'), 'borderTopWidth'));
+  ck('底部有「显示更多」或「已显示全部」', /显示更多|已显示全部/.test(document.getElementById('orders-foot').textContent),
+    document.getElementById('orders-foot').textContent.trim());
+  ck('行数按可用高度算（不是固定 10）', S.detailRows !== 10 || S.detailFit === false,
+    'rows=' + S.detailRows + ' bodyH=' + ordersBody.clientHeight + ' rowH=' + S.detailRowH);
+
+  // 展开：上方三块收起、面板铺满、图标切换
+  document.getElementById('btn-orders-expand').click();
+  await wait(520);
+  const topEl = document.getElementById('detail-top');
+  ck('展开后上方区块高度归零', topEl.getBoundingClientRect().height < 2, Math.round(topEl.getBoundingClientRect().height));
+  ck('展开态标记已加', paneEl.classList.contains('is-expanded'));
+  ck('展开后面板占满详情页', ordersPanel.getBoundingClientRect().height > paneRect.height * 0.8,
+    Math.round(ordersPanel.getBoundingClientRect().height) + '/' + Math.round(paneRect.height));
+  ck('展开后表体可滚动', cs(ordersBody, 'overflowY') === 'auto', cs(ordersBody, 'overflowY'));
+  ck('收起图标已显示', getComputedStyle(document.querySelector('#btn-orders-expand .only-expanded')).display !== 'none');
+  ck('详情页仍无页面级滚动条', paneEl.scrollHeight <= paneEl.clientHeight + 1);
+
+  // 收起
+  document.getElementById('btn-orders-expand').click();
+  await wait(520);
+  ck('收起后上方区块恢复', document.getElementById('detail-top').getBoundingClientRect().height > 40,
+    Math.round(document.getElementById('detail-top').getBoundingClientRect().height));
+  ck('收起后标记已移除', !paneEl.classList.contains('is-expanded'));
+
+  // 轮询重绘不会把展开态冲掉
+  document.getElementById('btn-orders-expand').click();
+  await wait(500);
+  renderDetail();
+  await wait(120);
+  ck('轮询重绘后展开态保持', document.getElementById('pane-detail').classList.contains('is-expanded') &&
+    document.getElementById('detail-top').getBoundingClientRect().height < 2);
+  document.getElementById('btn-orders-expand').click();
+  await wait(500);
+
+  // ---- v1.3.0 复制文案：mod 带等级、遗物带精炼 ----
+  const modTarget = { kind: 'market', nameZh: '膛线', nameEn: 'Serration', slug: 'serration' };
+  const relicTarget = { kind: 'market', nameZh: '古纪 G1 遗物', nameEn: 'Lith G1 Relic', slug: 'lith_g1_relic' };
+  const modOrder = { platinum: 80, quantity: 1, rank: 10, subtype: 'regular', type: 'sell', user: { name: 'P1', locale: 'en' } };
+  const relicOrder = { platinum: 15, quantity: 1, subtype: 'radiant', type: 'sell', user: { name: 'P2', locale: 'en' } };
+  const relicZh = { platinum: 15, quantity: 1, subtype: 'flawless', type: 'sell', user: { name: 'P3', locale: 'zh-hans' } };
+  ck('mod 私聊带等级', /\(rank 10\)/.test(buildWhisper(modOrder, modTarget)), buildWhisper(modOrder, modTarget));
+  ck('遗物私聊带精炼（英文）', /\(Radiant\)/.test(buildWhisper(relicOrder, relicTarget)), buildWhisper(relicOrder, relicTarget));
+  ck('遗物私聊带精炼（中文）', /（?\(?无瑕\)?）?/.test(buildWhisper(relicZh, relicTarget)), buildWhisper(relicZh, relicTarget));
+  ck('mod 不会误带精炼文案', !/Radiant|Intact/.test(buildWhisper(modOrder, modTarget)));
+
+  // ---- v1.3.0 快速查询 ----
+  document.querySelector('[data-tab="quick"]').click();
+  await wait(200);
+  ck('快速查询是第二个标签页', document.querySelectorAll('#tabs .tab')[1].dataset.tab === 'quick',
+    document.querySelectorAll('#tabs .tab')[1].dataset.tab);
+  ck('快速查询面板有搜索框', !!document.getElementById('q-search'));
+  ck('快速查询默认显示引导空态', /选一个物品|Pick an item/.test(document.getElementById('q-table').textContent),
+    document.getElementById('q-table').textContent.slice(0, 30));
+  ck('快速查询面板高度自适应', !!document.querySelector('#pane-quick .quick-panel'));
+  document.querySelector('[data-tab="detail"]').click();
+  await wait(120);
+
+  // ---- v1.3.0 等级 / 精炼控件 ----
+  S.tab = 'detail';
+  renderTabs();
+  openAddModal();
+  await wait(200);
+  S.modal.selected = { slug: 'serration', id: 'i-mod', zh: '膛线', en: 'Serration', tags: ['mod'], maxRank: 10, subtypes: ['regular'] };
+  document.getElementById('m-form-wrap').innerHTML = renderRuleForm();
+  bindRuleForm();
+  await wait(120);
+  const rankSel = document.getElementById('f-rank');
+  ck('mod 目标出现等级下拉', !!rankSel && !document.getElementById('f-subtype'));
+  ck('等级下拉含「不限」+ 0..10 共 12 项', rankSel && rankSel.options.length === 12, rankSel ? rankSel.options.length : 0);
+  rankSel.value = '10';
+  syncForm();
+  ck('等级选择写进表单状态', S.modal.form.rankFilter === 10, String(S.modal.form.rankFilter));
+  const payloadRank = collectForm();
+  ck('提交体带上 rankFilter', payloadRank && payloadRank.rankFilter === 10);
+  ck('提交体带上物品等级上限', payloadRank && payloadRank.maxRank === 10);
+
+  S.modal.selected = { slug: 'lith_g1_relic', id: 'i-relic', zh: '古纪 G1 遗物', en: 'Lith G1 Relic', tags: ['relic'], maxRank: null, subtypes: ['intact', 'exceptional', 'flawless', 'radiant'] };
+  document.getElementById('m-form-wrap').innerHTML = renderRuleForm();
+  bindRuleForm();
+  await wait(120);
+  const subSel = document.getElementById('f-subtype');
+  ck('遗物目标出现精炼下拉', !!subSel && !document.getElementById('f-rank'));
+  ck('精炼下拉 4 档 + 不限', subSel && subSel.options.length === 5, subSel ? subSel.options.length : 0);
+  subSel.value = 'radiant';
+  syncForm();
+  ck('精炼选择写进表单状态', S.modal.form.subtypeFilter === 'radiant', String(S.modal.form.subtypeFilter));
+
+  document.getElementById('m-close').click();
+  await wait(120);
+
+  // ---- 新面板的英文残留：切到 EN 后渲染快速查询 + 详情挂单，扫一遍中文 ----
+  applyLanguage('en', { silent: true });
+  await wait(260);
+  const qrow = (i, price) => ({
+    id: 'qr' + i,
+    type: 'sell',
+    platinum: price,
+    quantity: 2,
+    rank: i,
+    subtype: 'regular',
+    perTrade: 1,
+    updatedAt: new Date(Date.now() - 60000).toISOString(),
+    user: { name: 'S' + i, slug: 's' + i, status: 'ingame', reputation: 100 - i, locale: 'en' },
+  });
+  S.quick.selected = { slug: 'serration', zh: '膛线', en: 'Serration', qkind: 'item', tags: ['mod'], maxRank: 10 };
+  S.quick.mode = 'market';
+  S.quick.data = { source: 'http', sellCount: 4, buyCount: 2, sell: [qrow(0, 10), qrow(1, 11), qrow(2, 12), qrow(3, 13)], buy: [qrow(4, 5), qrow(5, 4)] };
+  S.tab = 'quick';
+  renderTabs();
+  renderQuick();
+  await wait(200);
+  const cjkIn = (el) => {
+    const out = [];
+    const CJK = /[\u4e00-\u9fa5]/;
+    const scan = (n) => {
+      if (!n) return;
+      if (n.nodeType === 3) {
+        const t = n.nodeValue.trim();
+        if (t && CJK.test(t)) out.push(t);
+        return;
+      }
+      if (n.nodeType !== 1) return;
+      for (const a of ['placeholder', 'title', 'aria-label']) {
+        const v = n.getAttribute && n.getAttribute(a);
+        if (v && CJK.test(v)) out.push('@' + a + ': ' + v);
+      }
+      for (const c of n.childNodes) scan(c);
+    };
+    scan(el);
+    return out;
+  };
+  const cjkQuick = cjkIn(document.getElementById('pane-quick'));
+  ck('快速查询英文无残留中文', cjkQuick.length === 0, cjkQuick.slice(0, 6).join(' | '));
+
+  S.tab = 'detail';
+  renderTabs();
+  renderDetail();
+  await wait(260);
+  const cjkDetail = cjkIn(document.getElementById('pane-detail'));
+  ck('详情挂单面板英文无残留中文', cjkDetail.length === 0, cjkDetail.slice(0, 6).join(' | '));
+  applyLanguage('zh', { silent: true });
+  await wait(200);
+
   return R;
 })()`;
 
