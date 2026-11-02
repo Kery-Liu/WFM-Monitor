@@ -42,7 +42,8 @@ const S = {
     data: null,
     loading: false,
     error: null,
-    filter: 'sell', // sell | buy | all
+    filter: 'sell', // sell | buy（不再提供「全部」——方向必须明确选一个）
+    buyer: 'ingame', // ingame | online | all（订单人群筛选，物品与紫卡共用）
     shown: 200,
     auctionMode: 'buyout',
     polarity: '',
@@ -1055,6 +1056,7 @@ function renderDetail() {
         </span>
       </div>
       <div class="panel-body flush" id="orders-body"></div>
+      <div class="panel-foot" id="orders-foot"></div>
     </div>
   `;
 
@@ -1182,8 +1184,18 @@ function paintOrdersBody() {
     more: expanded && (shown < st.total || st.loading),
     loading: st.loading,
   });
+  paintOrdersFoot(shown);
   // 收起态只是把行数收回去，滚动位置一并复位，避免下次展开停在半空
   if (!expanded && body.scrollTop) body.scrollTop = 0;
+}
+
+/** 面板最下方永远显示「当前显示行数 / 总订单数」，展开与否则无关 */
+function paintOrdersFoot(shown) {
+  const foot = $('#orders-foot');
+  if (!foot) return;
+  const st = S.detailOrders;
+  const x = shown == null ? detailShownCount(selectedView()) : shown;
+  foot.innerHTML = `<span class="note">${x} / ${st.total || 0} 条</span>`;
 }
 
 /** 从主进程的 rawCache 里再取一批（零 HTTP） */
@@ -2483,7 +2495,8 @@ function bindQuick() {
       if (!b) return;
       const key = b.dataset.qk;
       S.quick[key] = b.dataset.qv;
-      if (key === 'filter' || key === 'localSort') {
+      // 只影响本地筛选/排序的：直接重绘，不重新取数
+      if (key === 'filter' || key === 'localSort' || key === 'buyer') {
         paintQuickHead();
         paintQuickTable();
         return;
@@ -2576,6 +2589,43 @@ function paintQuickResults() {
   box.classList.toggle('hidden', !(S.quick.results.length || S.quick.weapons.length));
 }
 
+/** 人群筛选：只按卖家在线状态过滤（物品与紫卡共用同一套判定） */
+function quickBuyerOk(o) {
+  const s = (o && o.user && o.user.status) || 'offline';
+  const b = S.quick.buyer;
+  if (b === 'all') return true;
+  if (b === 'online') return s === 'ingame' || s === 'online';
+  return s === 'ingame';
+}
+
+function quickBuyerSeg() {
+  const en = isEN();
+  const q = S.quick;
+  return `<div class="seg compact" id="q-buyer">
+    <button type="button" data-qk="buyer" data-qv="ingame" class="${q.buyer === 'ingame' ? 'on' : ''}">${en ? 'In game' : '游戏中'}</button>
+    <button type="button" data-qk="buyer" data-qv="online" class="${q.buyer === 'online' ? 'on' : ''}">${en ? 'Online' : '在线'}</button>
+    <button type="button" data-qk="buyer" data-qv="all" class="${q.buyer === 'all' ? 'on' : ''}">${en ? 'All' : '全部'}</button>
+  </div>`;
+}
+
+/** 当前筛选条件下的市场订单（出售或收购，二选一） */
+function quickMarketRows() {
+  const d = S.quick.data;
+  if (!d) return [];
+  const base = S.quick.filter === 'buy' ? (d.buy || []) : (d.sell || []);
+  return base.filter(quickBuyerOk);
+}
+
+/** 当前筛选条件下的紫卡拍卖；本地排序（价格 / 洗练 / 段位）也在这里做 */
+function quickAuctionRows() {
+  const d = S.quick.data;
+  if (!d) return [];
+  const rows = (d.rows || []).filter(quickBuyerOk);
+  if (S.quick.localSort === 'rerolls') rows.sort((a, b) => (b.reRolls ?? -1) - (a.reRolls ?? -1));
+  else if (S.quick.localSort === 'mastery') rows.sort((a, b) => (a.mastery ?? 99) - (b.mastery ?? 99));
+  return rows;
+}
+
 function paintQuickHead() {
   const bar = $('#q-bar');
   if (!bar) return;
@@ -2588,6 +2638,7 @@ function paintQuickHead() {
   }
   if (q.mode === 'auction') {
     bar.innerHTML = `
+      ${quickBuyerSeg()}
       <div class="seg compact" id="q-mode">
         <button type="button" data-qk="auctionMode" data-qv="buyout" class="${q.auctionMode !== 'bid' ? 'on' : ''}">${en ? 'Buyout' : '一口价'}</button>
         <button type="button" data-qk="auctionMode" data-qv="bid" class="${q.auctionMode === 'bid' ? 'on' : ''}">${en ? 'Bid' : '当前竞价'}</button>
@@ -2607,12 +2658,14 @@ function paintQuickHead() {
       </div>
       <span class="note">${en ? `Up to ${d.total || 0} of 100` : `最多 100 条 · 当前 ${d.total || 0}`}</span>`;
   } else {
+    const sell = (d.sell || []).filter(quickBuyerOk).length;
+    const buy = (d.buy || []).filter(quickBuyerOk).length;
     bar.innerHTML = `
       <div class="seg compact" id="q-filter">
-        <button type="button" data-qk="filter" data-qv="sell" class="${q.filter === 'sell' ? 'on' : ''}">${en ? `Sell ${d.sellCount || 0}` : `出售 ${d.sellCount || 0}`}</button>
-        <button type="button" data-qk="filter" data-qv="buy" class="${q.filter === 'buy' ? 'on' : ''}">${en ? `Buy ${d.buyCount || 0}` : `收购 ${d.buyCount || 0}`}</button>
-        <button type="button" data-qk="filter" data-qv="all" class="${q.filter === 'all' ? 'on' : ''}">${en ? 'All' : '全部'}</button>
+        <button type="button" data-qk="filter" data-qv="sell" class="${q.filter !== 'buy' ? 'on' : ''}">${en ? `Sell ${sell}` : `出售 ${sell}`}</button>
+        <button type="button" data-qk="filter" data-qv="buy" class="${q.filter === 'buy' ? 'on' : ''}">${en ? `Buy ${buy}` : `收购 ${buy}`}</button>
       </div>
+      ${quickBuyerSeg()}
       ${q.data ? `<span class="note">${d.fromCache ? (en ? `cached ${d.ageSec || 0}s ago` : `缓存于 ${d.ageSec || 0} 秒前`) : (d.source === 'monitor' ? (en ? 'reused from monitor' : '复用监控缓存') : (en ? 'just updated' : '刚刚更新'))}</span>` : ''}`;
   }
   syncAllSegInk(false);
@@ -2674,9 +2727,7 @@ function paintQuickTable() {
   }
 
   if (q.mode === 'auction') {
-    let rows = (d.rows || []).slice();
-    if (q.localSort === 'rerolls') rows.sort((a, b) => (b.reRolls ?? -1) - (a.reRolls ?? -1));
-    else if (q.localSort === 'mastery') rows.sort((a, b) => (a.mastery ?? 99) - (b.mastery ?? 99));
+    const rows = quickAuctionRows();
     if (note) {
       note.textContent = en
         ? 'Capped at 100 by the API · 1p bait listings are not filtered out'
@@ -2702,10 +2753,8 @@ function paintQuickTable() {
     return;
   }
 
-  let rows;
-  if (q.filter === 'buy') rows = (d.buy || []).slice();
-  else if (q.filter === 'sell') rows = (d.sell || []).slice();
-  else rows = (d.sell || []).concat(d.buy || []);
+  // 出售 / 收购二选一，不再有「全部」；方向不单独占一列（当前选择的那个就是方向）
+  const rows = quickMarketRows();
   if (note) note.textContent = en ? `${rows.length} orders` : `${rows.length} 条挂单`;
   if (!rows.length) {
     box.innerHTML = `<div class="empty compact"><p>${en ? 'No orders' : '没有挂单'}</p></div>`;
@@ -2715,9 +2764,8 @@ function paintQuickTable() {
   const ranked = isRankableItem(quickPseudoTarget());
   const more = rows.length > shown.length;
   box.innerHTML = `<table class="grid">
-    <thead><tr><th>${en ? 'Side' : '方向'}</th><th>${en ? 'Price' : '价格'}</th>${ranked ? `<th>${en ? 'Rank' : '等级'}</th>` : ''}<th>${en ? 'Qty' : '数量'}</th><th>${en ? 'Seller' : '卖家'}</th><th>${en ? 'Status' : '状态'}</th><th>${en ? 'Rep' : '信誉'}</th><th>${en ? 'Updated' : '更新'}</th><th></th></tr></thead>
+    <thead><tr><th>${en ? 'Price' : '价格'}</th>${ranked ? `<th>${en ? 'Rank' : '等级'}</th>` : ''}<th>${en ? 'Qty' : '数量'}</th><th>${en ? 'Seller' : '卖家'}</th><th>${en ? 'Status' : '状态'}</th><th>${en ? 'Rep' : '信誉'}</th><th>${en ? 'Updated' : '更新'}</th><th></th></tr></thead>
     <tbody>${shown.map((o) => `<tr>
-      <td class="note">${o.type === 'sell' ? (en ? 'sell' : '出售') : (en ? 'buy' : '收购')}</td>
       <td class="price num">${p(o.platinum)}</td>
       ${ranked ? `<td class="num ${RELIC_KEYS.includes(o.subtype) ? 'goldish' : ''}">${esc(rankLabel(o))}</td>` : ''}
       <td class="num">${o.quantity ?? '--'}</td>

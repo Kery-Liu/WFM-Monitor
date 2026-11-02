@@ -341,8 +341,10 @@ const SCRIPT = String.raw`(async () => {
   ck('放大图标无边框', cs(document.getElementById('btn-orders-expand'), 'borderTopWidth') === '0px',
     cs(document.getElementById('btn-orders-expand'), 'borderTopWidth'));
   const bodyRows = () => Array.from(document.querySelectorAll('#orders-body tbody tr'));
-  ck('未放大时没有「显示更多」', !document.querySelector('#orders-body .more-row') && !document.getElementById('orders-foot'),
+  ck('未放大时没有「显示更多」', !document.querySelector('#orders-body .more-row'),
     document.querySelectorAll('#orders-body .more-row').length + ' more rows');
+  ck('底部始终显示 x / n 条', /^\d+ \/ \d+ 条$/.test((document.getElementById('orders-foot') || {}).textContent.trim() || ''),
+    (document.getElementById('orders-foot') || {}).textContent);
   ck('未放大时最后一栏是真实订单',
     bodyRows().length > 0 && !!bodyRows()[bodyRows().length - 1].querySelector('.copy-row'),
     bodyRows().length + ' rows');
@@ -366,6 +368,8 @@ const SCRIPT = String.raw`(async () => {
   const expRows = bodyRows();
   ck('放大后「显示更多」在最后一栏', expRows.length > 0 && expRows[expRows.length - 1].classList.contains('more-row'),
     expRows.length + ' rows');
+  ck('放大后仍显示 x / n 条', /^\d+ \/ \d+ 条$/.test((document.getElementById('orders-foot') || {}).textContent.trim() || ''),
+    (document.getElementById('orders-foot') || {}).textContent);
   ck('放大后行数多于未放大时', expRows.length > collapsedRows, expRows.length + ' vs ' + collapsedRows);
 
   // 收起
@@ -425,6 +429,65 @@ const SCRIPT = String.raw`(async () => {
   ck('快速查询默认显示引导空态', /选一个物品|Pick an item/.test(document.getElementById('q-table').textContent),
     document.getElementById('q-table').textContent.slice(0, 30));
   ck('快速查询面板高度自适应', !!document.querySelector('#pane-quick .quick-panel'));
+
+  // 快速查询的筛选：出售/收购二选一 + 订单人群（游戏中/在线/全部），表头不再有「方向」
+  {
+    const qrow = (id, type, price, status) => ({
+      id, type, platinum: price, quantity: 2, rank: 0, subtype: 'regular', perTrade: 1,
+      updatedAt: new Date(Date.now() - 60000).toISOString(),
+      user: { name: 'S' + id, slug: 's' + id, status, reputation: 10, locale: 'en' },
+    });
+    S.quick.selected = { slug: 'serration', zh: '膛线', en: 'Serration', qkind: 'item', tags: ['mod'], maxRank: 10 };
+    S.quick.mode = 'market';
+    S.quick.filter = 'sell';
+    S.quick.buyer = 'ingame';
+    S.quick.shown = 200;
+    S.quick.data = {
+      source: 'http',
+      sell: [qrow('a', 'sell', 10, 'ingame'), qrow('b', 'sell', 11, 'online'), qrow('c', 'sell', 12, 'offline')],
+      buy: [qrow('d', 'buy', 5, 'ingame'), qrow('e', 'buy', 4, 'offline')],
+    };
+    paintQuickResults();
+    paintQuickHead();
+    paintQuickTable();
+    await wait(140);
+    ck('快速查询只有出售/收购两个方向', document.querySelectorAll('#q-filter button').length === 2,
+      document.querySelectorAll('#q-filter button').length);
+    ck('快速查询去掉了「全部」方向', !/全部/.test(document.querySelector('#q-filter').textContent),
+      document.querySelector('#q-filter').textContent.trim());
+    ck('快速查询有订单人群筛选', document.querySelectorAll('#q-buyer button').length === 3,
+      document.querySelectorAll('#q-buyer button').length);
+    ck('人群默认「游戏中」', S.quick.buyer === 'ingame' && document.querySelector('#q-buyer .on').textContent.trim() === '游戏中',
+      (document.querySelector('#q-buyer .on') || {}).textContent);
+    const ingameRows = document.querySelectorAll('#q-table tbody tr').length;
+    ck('人群筛选生效（仅游戏中 = 1 行）', ingameRows === 1, ingameRows);
+    ck('表头不再有方向列', !/方向/.test(document.querySelector('#q-table thead').textContent),
+      document.querySelector('#q-table thead').textContent.trim());
+    document.querySelector('#q-buyer [data-qv="all"]').click();
+    await wait(80);
+    const allRows = document.querySelectorAll('#q-table tbody tr').length;
+    ck('切到「全部」人群后行数变多', allRows > ingameRows, allRows + ' vs ' + ingameRows);
+    ck('切换人群不重新取数', !!S.quick.data && S.quick.data.source === 'http');
+    // 紫卡模式也要有人群筛选
+    S.quick.mode = 'auction';
+    S.quick.data = { source: 'http', total: 2, rows: [
+      { id: 'x1', platinum: 100, reRolls: 1, mastery: 8, attributes: [], created: new Date().toISOString(), user: { name: 'A', status: 'ingame', locale: 'en' } },
+      { id: 'x2', platinum: 90, reRolls: 2, mastery: 9, attributes: [], created: new Date().toISOString(), user: { name: 'B', status: 'offline', locale: 'en' } },
+    ] };
+    S.quick.buyer = 'ingame';
+    paintQuickHead();
+    paintQuickTable();
+    await wait(80);
+    ck('紫卡模式也有人群筛选', document.querySelectorAll('#q-buyer button').length === 3);
+    ck('紫卡人群筛选生效（仅游戏中 = 1 行）', document.querySelectorAll('#q-table tbody tr').length === 1,
+      document.querySelectorAll('#q-table tbody tr').length);
+    S.quick.buyer = 'ingame';
+    S.quick.mode = 'market';
+    S.quick.selected = null;
+    S.quick.data = null;
+    paintQuickHead();
+    paintQuickTable();
+  }
   document.querySelector('[data-tab="detail"]').click();
   await wait(120);
 

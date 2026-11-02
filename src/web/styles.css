@@ -884,8 +884,8 @@ select { cursor: pointer; }
 #pane-detail .panel-orders {
   flex: 1 1 auto; margin-bottom: 0;
   display: flex; flex-direction: column;
-  /* 表头 34 + 一行 44 + 面板头 44 = 122，再加 2px 余量：窗口再矮也留得住一行 */
-  min-height: 124px;
+  /* 面板头 44 + 表头 34 + 一行 44 + 底部计数条 28 = 150，再加 2px 余量 */
+  min-height: 152px;
 }
 #pane-detail .panel-orders > .panel-head { flex: none; }
 #pane-detail .panel-orders > .panel-body {
@@ -894,6 +894,8 @@ select { cursor: pointer; }
 }
 #pane-detail.is-expanded .panel-orders > .panel-body { overflow-y: auto; }
 #pane-detail .panel-orders thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+/* 底部计数条：只显示「x / n 条」，压到 28px 少占一行高度 */
+#pane-detail .panel-orders > .panel-foot { flex: none; min-height: 28px; padding: 4px var(--s-4); }
 
 /* 「显示更多」是表格的最后一行，不是面板外的横条 —— 只在放大态出现 */
 #pane-detail .more-row td { padding: 0; border-bottom: 0; }

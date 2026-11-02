@@ -128,6 +128,7 @@
     '收起挂单': 'Collapse orders',
     '快速查询': 'Quick lookup',
     '全部订单': 'All orders',
+    '全部': 'All',
     '方向': 'Side',
     '紫卡武器': 'Riven weapons',
     '等级': 'Rank',
