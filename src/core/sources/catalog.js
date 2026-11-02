@@ -15,6 +15,8 @@ const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 // 清单结构版本：字段增减时 +1，让老缓存自动后台刷新（不会丢，刷新失败仍可用旧数据）
 const SCHEMA_VERSION = 2;
 const SEED_FILE = path.join(__dirname, '..', '..', '..', 'assets', 'catalog.seed.json');
+// 套装配方（set → 散件 + 每件需求数），构建期生成随包分发
+const RECIPE_FILE = path.join(__dirname, '..', '..', '..', 'assets', 'set-recipes.json');
 
 /** 官方缺图时会给 items/unknown.png / items/unknown.thumb.png，视同没有缩略图 */
 function normalizeThumb(p) {
@@ -27,7 +29,9 @@ class Catalog {
   constructor({ client, logger, dataDir }) {
     this.client = client;
     this.logger = logger;
+    this.dataDir = dataDir;
     this.file = path.join(dataDir, 'catalog.json');
+    this.overlayFile = path.join(dataDir, 'set-recipes.overlay.json');
     // 首次启动：把随包附带的清单快照种进去，用户不用等首次联网就能搜物品
     try {
       if (!fs.existsSync(this.file) && fs.existsSync(SEED_FILE)) {
@@ -38,6 +42,7 @@ class Catalog {
     this.data = readJsonSafe(this.file, null);
     this.loading = null;
     this.lastError = null;
+    this._recipes = null;
   }
 
   get ready() {
@@ -148,6 +153,96 @@ class Catalog {
     return this.weapons().find((w) => w.slug === slug) || null;
   }
 
+  // ---------------- 套装散件配方 ----------------
+  /**
+   * 随包配方（assets/set-recipes.json）+ 运行时补充层（data/set-recipes.overlay.json）。
+   * 随包那份是构建期一次性抓全的，正常路径下这里**不需要任何网络请求**；
+   * 只有游戏上了新 Prime、随包文件还没跟上时才走接口，并把结果写进补充层。
+   */
+  loadRecipes() {
+    if (this._recipes) return this._recipes;
+    const base = readJsonSafe(RECIPE_FILE, null);
+    const overlay = readJsonSafe(this.overlayFile, null);
+    const sets = Object.assign({}, (base && base.sets) || {}, (overlay && overlay.sets) || {});
+    const needs = {};
+    for (const rec of Object.values(sets)) {
+      for (const p of rec.parts || []) needs[p.slug] = Number(p.need) || 1;
+    }
+    Object.assign(needs, (base && base.needs) || {}, (overlay && overlay.needs) || {});
+    this._recipes = {
+      sets,
+      needs,
+      fetchedAt: (base && base.fetchedAt) || 0,
+      shipped: !!(base && base.sets),
+    };
+    if (!this._recipes.shipped) {
+      this.logger.warn('catalog', '套装配方库缺失（assets/set-recipes.json），散件件数将回退到联网获取');
+    }
+    return this._recipes;
+  }
+
+  /** 套装的散件配方；不在库里返回 null（调用方回退到联网取 setParts） */
+  recipeFor(setSlug) {
+    if (!setSlug) return null;
+    return this.loadRecipes().sets[setSlug] || null;
+  }
+
+  /** 一组散件各自的需求件数，缺的一律按 1 计（不阻塞取价） */
+  needsOf(slugs) {
+    const r = this.loadRecipes();
+    const out = {};
+    for (const s of slugs || []) out[s] = Number(r.needs[s]) || 1;
+    return out;
+  }
+
+  /** 同上，但缺的会联网补齐并写进补充层。正常路径一次请求都不发。 */
+  async ensurePartNeeds(slugs) {
+    const r = this.loadRecipes();
+    const list = Array.from(new Set((slugs || []).filter(Boolean)));
+    const out = {};
+    const missing = [];
+    for (const s of list) {
+      if (r.needs[s] != null) out[s] = Number(r.needs[s]) || 1;
+      else missing.push(s);
+    }
+    if (!missing.length || !this.client || !this.client.request) {
+      for (const s of missing) out[s] = 1;
+      return out;
+    }
+
+    const learned = {};
+    for (const slug of missing) {
+      try {
+        const res = await this.client.request(`/v2/items/${encodeURIComponent(slug)}`, {
+          priority: 3,
+          label: `获取 ${slug} 配方`,
+        });
+        const n = Number(res.json?.data?.quantityInSet);
+        learned[slug] = Number.isInteger(n) && n > 0 ? n : 1;
+      } catch (e) {
+        learned[slug] = 1;
+        this.logger.warn('catalog', `散件件数获取失败（按 1 计）：${slug} — ${e.message}`);
+      }
+    }
+    Object.assign(out, learned);
+    r.needs = Object.assign({}, r.needs, learned);
+    this._writeOverlayNeeds(learned);
+    return out;
+  }
+
+  _writeOverlayNeeds(learned) {
+    if (!Object.keys(learned).length) return;
+    try {
+      const cur = readJsonSafe(this.overlayFile, null) || { schema: 1, needs: {} };
+      cur.schema = cur.schema || 1;
+      cur.needs = Object.assign({}, cur.needs || {}, learned);
+      cur.updatedAt = Date.now();
+      writeJsonAtomic(this.overlayFile, cur);
+    } catch (e) {
+      this.logger.warn('catalog', `写配方补充层失败：${e.message}`);
+    }
+  }
+
   iconUrl(relPath) {
     if (!relPath) return '';
     return `${ASSET_BASE}${relPath}`;
@@ -169,6 +264,7 @@ class Catalog {
   }
 
   snapshotMeta() {
+    const rec = this.loadRecipes();
     return {
       ready: this.ready,
       fetchedAt: this.data?.fetchedAt || 0,
@@ -176,6 +272,12 @@ class Catalog {
         items: this.items().length,
         weapons: this.weapons().length,
         attrs: this.attrs().length,
+      },
+      // 配方库状态：shipped=false 说明随包文件没读到（降级到联网，必须在界面上可见）
+      recipes: {
+        shipped: rec.shipped,
+        sets: Object.keys(rec.sets).length,
+        fetchedAt: rec.fetchedAt,
       },
       lastError: this.lastError,
     };

@@ -308,12 +308,17 @@ function registerIpc() {
     'targets:remove': (_e, id) => core.removeTarget(id),
     'targets:check-now': (_e, id) => core.checkNow(id),
     'targets:check-all': () => core.checkAll(),
+    // 详情页「显示更多」：只翻内存缓存，不发请求
+    'monitor:orders': (_e, id, opts) => core.monitorOrders(id, opts),
 
     'search:items': (_e, q) => core.searchItems(q),
     'search:weapons': (_e, q) => core.searchWeapons(q),
     'search:attrs': () => core.listAttrs(),
     'items:detail': (_e, slug) => core.itemDetail(slug),
     'items:quote': (_e, slug) => core.itemQuote(slug),
+    // 快速查询：物品订单 / 紫卡拍卖
+    'quick:orders': (_e, slug, opts) => core.quickOrders(slug, opts),
+    'quick:auctions': (_e, weaponSlug, opts) => core.quickAuctions(weaponSlug, opts),
 
     // 散件对比：子窗口只能通过这几个口子拿数据
     'parts:open': (_e, meta) => {

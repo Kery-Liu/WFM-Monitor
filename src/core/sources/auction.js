@@ -13,21 +13,26 @@ class AuctionSource {
     this.logger = logger;
   }
 
+  /**
+   * 官方只认这两个排序值（实测 re_rolls_desc / mastery_asc 一律 400），
+   * 其它维度（洗练、段位）在渲染层对已经拿到的 ≤100 条本地排，不占接口。
+   */
   buildQuery(target) {
+    const sortBy = target.sortBy === 'price_desc' ? 'price_desc' : 'price_asc';
     const qs = new URLSearchParams();
     qs.set('type', 'riven');
     if (target.weaponSlug) qs.set('weapon_url_name', target.weaponSlug);
     for (const s of target.positiveStats || []) qs.append('positive_stats', s);
     for (const s of target.negativeStats || []) qs.append('negative_stats', s);
     if (target.polarity) qs.set('polarity', target.polarity);
-    qs.set('sort_by', 'price_asc');
+    qs.set('sort_by', sortBy);
     return qs.toString();
   }
 
-  async search(target) {
+  async search(target, { priority = 5 } = {}) {
     const q = this.buildQuery(target);
     const res = await this.client.request(`/v1/auctions/search?${q}`, {
-      priority: 5,
+      priority,
       label: `搜索 ${target.weaponSlug || '紫卡'} 拍卖`,
     });
     const list = res.json?.payload?.auctions;

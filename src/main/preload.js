@@ -54,12 +54,15 @@ const fullApi = {
   removeTarget: (id) => invoke('targets:remove', id),
   checkNow: (id) => invoke('targets:check-now', id),
   checkAll: () => invoke('targets:check-all'),
+  ordersPage: (id, opts) => invoke('monitor:orders', id, opts),
 
   searchItems: (q) => invoke('search:items', q),
   searchWeapons: (q) => invoke('search:weapons', q),
   listAttrs: () => invoke('search:attrs'),
   itemDetail: (slug) => invoke('items:detail', slug),
   itemQuote: (slug) => invoke('items:quote', slug),
+  quickOrders: (slug, opts) => invoke('quick:orders', slug, opts),
+  quickAuctions: (weaponSlug, opts) => invoke('quick:auctions', weaponSlug, opts),
   openParts: (meta) => invoke('parts:open', meta),
 
   events: (n) => invoke('events:list', n),

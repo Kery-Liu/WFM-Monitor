@@ -7,7 +7,13 @@
  */
 
 const { EventEmitter } = require('events');
-const { snapshotFor } = require('../domain/rules');
+const {
+  snapshotFor,
+  eligibleOrders,
+  eligibleAuctions,
+  compactOrder,
+  compactAuction,
+} = require('../domain/rules');
 const { fmtDuration } = require('../util');
 
 class Monitor extends EventEmitter {
@@ -40,6 +46,9 @@ class Monitor extends EventEmitter {
     this.assignedMs = 0; // v1.3.0：FairShare 分配的间隔，由 Scheduler 重算后写入
     this.rawCache = [];
     this.rawCacheAt = 0;
+    // 首跑标记：新建/换物品后的第一次取数走 priority 1 插队，并由调度器优先放行，
+    // 让首屏结果早于预算的 10s 下限出现。跑完一轮就回归正常节奏。
+    this.firstRunPending = true;
   }
 
   get id() {
@@ -137,9 +146,60 @@ class Monitor extends EventEmitter {
     this.lastNotifyAt = 0;
     this.lastNotifyPrice = null;
     this.notifiedAuctionIds = new Set();
+    this.firstRunPending = true; // 换了对象 = 重新首跑，同样插队
     try {
       this.deps.store.setRuntime(this.id, { lastNotifyAt: 0, lastNotifyPrice: null, notifiedAuctionIds: [] });
     } catch (_) {}
+  }
+
+  /**
+   * 用「新建弹窗里已经拉到的行情订单」先铺一屏，不发请求。
+   * 只写快照与缓存，**绝不调用 evaluate**——预取数据不该触发通知。
+   */
+  seed(raw) {
+    if (this.busy) return false;
+    if (!Array.isArray(raw) || !raw.length) return false;
+    this.rawCache = raw.slice(0, 3000);
+    this.rawCacheAt = Date.now();
+    this.snapshot = snapshotFor(this.target, this.rawCache);
+    if (this.snapshot) this.snapshot.provisional = true; // 首跑会用实时数据覆盖
+    this.lastSuccessAt = Date.now();
+    this.emit('update', this.view());
+    return true;
+  }
+
+  /**
+   * 详情页「显示更多」：从内存缓存分页取，不发 HTTP。
+   * 拍卖目标没有「更多」的概念（接口本身就 100 条封顶），直接返回一页。
+   */
+  ordersPage({ offset = 0, limit = 30 } = {}) {
+    const off = Math.max(0, Number(offset) || 0);
+    const lim = Math.min(200, Math.max(1, Number(limit) || 30));
+    const raw = Array.isArray(this.rawCache) ? this.rawCache : [];
+
+    if (this.target.kind === 'auction') {
+      const priced = eligibleAuctions(raw, this.target);
+      const rows = priced.slice(off, off + lim).map((x) => compactAuction(x.a, x.price));
+      return {
+        kind: 'auction',
+        rows,
+        total: priced.length,
+        offset: off,
+        hasMore: off + rows.length < priced.length,
+        cachedAt: this.rawCacheAt,
+      };
+    }
+
+    const { eligible } = eligibleOrders(raw, this.target);
+    const rows = eligible.slice(off, off + lim).map(compactOrder);
+    return {
+      kind: 'market',
+      rows,
+      total: eligible.length,
+      offset: off,
+      hasMore: off + rows.length < eligible.length,
+      cachedAt: this.rawCacheAt,
+    };
   }
 
   async tick() {
@@ -166,7 +226,8 @@ class Monitor extends EventEmitter {
     this.emit('update', this.view());
 
     try {
-      const raw = await this.fetchRaw();
+      // 首跑插队：priority 1 会排到其它监控（5）与统计（8）之前
+      const raw = await this.fetchRaw(this.firstRunPending ? 1 : 5);
       this.rawCache = Array.isArray(raw) ? raw.slice(0, 3000) : [];
       this.rawCacheAt = Date.now();
       const snap = snapshotFor(this.target, raw);
@@ -174,6 +235,7 @@ class Monitor extends EventEmitter {
       this.lastSuccessAt = Date.now();
       this.failures = 0;
       this.lastError = null;
+      this.firstRunPending = false;
       this.checkCount += 1;
 
       if (snap.bestPrice != null) {
@@ -210,17 +272,17 @@ class Monitor extends EventEmitter {
     }
   }
 
-  async fetchRaw() {
+  async fetchRaw(priority = 5) {
     const t = this.target;
     if (t.kind === 'auction') {
-      return this.deps.auctionSource.search(t);
+      return this.deps.auctionSource.search(t, { priority });
     }
     if (!t.slug) {
       const e = new Error('目标缺少物品标识（slug），请重新添加');
       e.code = 'INVALID_TARGET';
       throw e;
     }
-    return this.deps.marketSource.fetchOrders(t.slug);
+    return this.deps.marketSource.fetchOrders(t.slug, { priority });
   }
 
   /**

@@ -141,7 +141,7 @@ class Scheduler extends EventEmitter {
     this.setPaused(!!this.config.get().global.paused);
   }
 
-  _attach(target) {
+  _attach(target, { immediate = false } = {}) {
     const m = new Monitor({ target, deps: this.deps() });
     m.on('update', (v) => this.emit('update', v));
     m.on('trigger', (ev) => {
@@ -152,18 +152,23 @@ class Scheduler extends EventEmitter {
       this.stats.errors += 1;
       this.emit('monitor-error', e);
     });
-    // 首次执行时刻错开，避免启动瞬间全部并发。
+    // 首次执行时刻：启动时错开，避免瞬间全部并发；**新建的目标当拍就跑**，
+    // 让首屏结果早于预算的 10s 下限出现（需求 3）。
     // 注意这里必须用 intervalMs（固定间隔）而不是 effectiveIntervalMs：
     // 否则一个 intervalSec=3600 的老目标会被排到 180 秒后才首跑，回归会直接挂。
-    const spread = Math.random() * Math.min(8000, m.intervalMs);
-    m.scheduleIn(600 + spread);
+    if (immediate) {
+      m.scheduleIn(0);
+    } else {
+      const spread = Math.random() * Math.min(8000, m.intervalMs);
+      m.scheduleIn(600 + spread);
+    }
     this.monitors.set(target.id, m);
     this._redistribute();
     return m;
   }
 
   addTarget(target) {
-    const m = this._attach(target);
+    const m = this._attach(target, { immediate: true });
     this.emit('update', m.view());
     this.logger.info('scheduler', `新增监控：${m.label}（${target.kind}）`);
     return m;
@@ -247,6 +252,20 @@ class Scheduler extends EventEmitter {
     return Array.from(this.monitors.values()).map((m) => m.view());
   }
 
+  /**
+   * 目标的元数据（tags / maxRank / subtypes）在启动迁移里被补齐后，
+   * 把 store 里的最新副本同步回各 monitor 并推一次视图。
+   * 不重排 nextRunAt、不触发取数——这不是规则变更。
+   */
+  syncTargetMeta() {
+    for (const m of this.monitors.values()) {
+      const t = this.store.getTarget(m.id);
+      if (!t) continue;
+      m.target = t;
+      this.emit('update', m.view());
+    }
+  }
+
   start() {
     if (this.timer) return;
     this.startedAt = Date.now();
@@ -279,16 +298,25 @@ class Scheduler extends EventEmitter {
       if (!due.length) return;
 
       const slots = this.maxInflight - this._inflight;
-      if (slots <= 0) return;
+      // 首跑目标：新建监控的第一轮，允许在槽位耗尽时也放行一个（预留 1 个并发位），
+      // 否则用户新建完要等别的目标跑完才有首屏数据。
+      const firstRuns = due.filter((m) => m.firstRunPending);
+      if (slots <= 0 && !firstRuns.length) return;
 
       this._calibBudget(now);
       // 每跳重算配额：O(n) 纯计算，状态翻转（达标/接近）下一跳就反映到间隔
       this._redistribute();
 
-      // 到期目标按「逾期程度 ÷ 各自分到的间隔」排序，谁等得越久越优先，结构上不饿死
+      // 首跑排最前；其余按「逾期程度 ÷ 各自分到的间隔」排序，谁等得越久越优先
       const rank = (m) => (now - (m.nextRunAt || now)) / Math.max(1000, m.effectiveIntervalMs);
-      due.sort((a, b) => rank(b) - rank(a) || a.failures - b.failures);
-      const grants = due.slice(0, slots);
+      due.sort((a, b) => {
+        const fa = a.firstRunPending ? 1 : 0;
+        const fb = b.firstRunPending ? 1 : 0;
+        if (fa !== fb) return fb - fa;
+        return rank(b) - rank(a) || a.failures - b.failures;
+      });
+      let grants = due.slice(0, Math.max(0, slots));
+      if (!grants.length && firstRuns.length) grants = [due[0]];
 
       for (const m of grants) {
         this._inflight += 1;

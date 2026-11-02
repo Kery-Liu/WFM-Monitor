@@ -26,7 +26,7 @@ const pkg = require('../../package.json');
 const { Scheduler } = require('./engine/scheduler');
 const { Notifier } = require('./notify');
 const { EmailControl } = require('./control');
-const { sanitizeTarget, snapshotMarket } = require('./domain/rules');
+const { sanitizeTarget, snapshotMarket, compactOrder, compactAuction, eligibleAuctions } = require('./domain/rules');
 const { uid, fmtDuration } = require('./util');
 const { KINDS } = require('./errors');
 
@@ -82,10 +82,49 @@ class App extends EventEmitter {
     // 启动时静默检查一次更新：不阻塞窗口显示，失败也不弹窗
     this.checkUpdate().catch(() => {});
 
+    // 老目标补齐 tags/maxRank/subtypes（等级 UI 依赖它）；清单已就绪时是同步的
+    this._migrateTargets();
+
     // 后台预热清单（不阻塞启动）
-    this.catalog.ensureFresh().catch((e) => this.logger.warn('app', `清单预热失败：${e.message}`));
+    this.catalog.ensureFresh()
+      .then(() => this._migrateTargets())
+      .catch((e) => this.logger.warn('app', `清单预热失败：${e.message}`));
     this.logger.info('app', '应用已启动');
     this._booted = true;
+  }
+
+  /**
+   * 给老目标补上物品元数据（tags / maxRank / subtypes）。
+   * v1.2.x 存的目标没有这些字段，等级/精炼控件会画不出来。
+   * 幂等：已经有 tags 的直接跳过，不反复写盘。
+   */
+  _migrateTargets() {
+    try {
+      if (!this.catalog.ready) return 0;
+      let changed = 0;
+      for (const t of this.store.listTargets()) {
+        if (t.kind === 'auction') continue;
+        if (Array.isArray(t.tags) && t.tags.length) continue;
+        const it = this.catalog.bySlug(t.slug);
+        if (!it) continue;
+        const next = {
+          ...t,
+          tags: it.tags || [],
+          maxRank: it.maxRank ?? null,
+          subtypes: it.subtypes || [],
+        };
+        this.store.upsertTarget(next);
+        changed += 1;
+      }
+      if (changed) {
+        this.scheduler.syncTargetMeta();
+        this.logger.info('app', `已为 ${changed} 个老目标补齐物品元数据（等级/精炼）`);
+      }
+      return changed;
+    } catch (e) {
+      this.logger.warn('app', `目标元数据迁移失败：${e.message}`);
+      return 0;
+    }
   }
 
   async shutdown() {
@@ -133,6 +172,9 @@ class App extends EventEmitter {
         thumb: this.catalog.iconUrl(this.catalog.thumbFor(c)),
         setRoot: c.setRoot,
         mr: c.mr,
+        // 等级 UI 需要：mod/赋能看 maxRank，遗物看 subtypes
+        maxRank: c.maxRank ?? null,
+        subtypes: c.subtypes || [],
       })),
     };
   }
@@ -169,6 +211,36 @@ class App extends EventEmitter {
     const hit = this._detailCache.get(slug);
     if (hit && Date.now() - hit.ts < 30 * 60 * 1000) return hit.data;
 
+    // 随包配方命中 → 直接拼，不打 HTTP（散件窗口的 setParts 也从这里来）
+    const local = this.catalog.bySlug(slug);
+    const rec = this.catalog.recipeFor(slug);
+    if (local && rec) {
+      const parts = (rec.parts || [])
+        .map((p) => {
+          const c = this.catalog.bySlug(p.slug);
+          if (!c) return null;
+          return { slug: c.slug, id: c.id, zh: c.zh, en: c.en, tags: c.tags, need: Number(p.need) || 1 };
+        })
+        .filter(Boolean);
+      const data = {
+        slug: local.slug,
+        id: local.id,
+        zh: local.zh,
+        en: local.en,
+        setRoot: true,
+        quantityInSet: null,
+        parts,
+        extra: (rec.extra || []).map((e) => {
+          const c = this.catalog.bySlug(e.setSlug);
+          return c ? { slug: c.slug, id: c.id, zh: c.zh, en: c.en, tags: c.tags, need: Number(e.need) || 1, isBaseSet: true } : null;
+        }).filter(Boolean),
+        recipeComplete: rec.complete !== false,
+        fromRecipe: true,
+      };
+      this._detailCache.set(slug, { ts: Date.now(), data });
+      return data;
+    }
+
     const res = await this.client.request(`/v2/items/${encodeURIComponent(slug)}`, { priority: 4, label: `获取 ${slug} 详情` });
     const d = res.json?.data;
     if (!d) {
@@ -179,7 +251,7 @@ class App extends EventEmitter {
     const parts = (d.setParts || [])
       .map((id) => this.catalog.byId(id))
       .filter((p) => p && p.id !== d.id) // 接口会把套装本体也列进去，去掉
-      .map((p) => ({ slug: p.slug, id: p.id, zh: p.zh, en: p.en, tags: p.tags }));
+      .map((p) => ({ slug: p.slug, id: p.id, zh: p.zh, en: p.en, tags: p.tags, need: null }));
 
     const data = {
       slug: d.slug,
@@ -189,6 +261,9 @@ class App extends EventEmitter {
       setRoot: !!d.setRoot,
       quantityInSet: d.quantityInSet ?? null,
       parts,
+      extra: [],
+      recipeComplete: true,
+      fromRecipe: false,
     };
     this._detailCache.set(slug, { ts: Date.now(), data });
     return data;
@@ -216,6 +291,9 @@ class App extends EventEmitter {
       this.marketSource.fetchOrders(slug),
       this.marketSource.fetchStats(slug),
     ]);
+    // 用户选物品时已经把全量订单拉回来了，留着给「新建监控」做首屏种子，
+    // 省掉一次 190–630KB 的重复请求，也让首屏在首跑失败时仍有数据。
+    this._rememberQuote(slug, orders);
     const snap = snapshotMarket(orders, {
       kind: 'market',
       direction: 'buy',
@@ -239,6 +317,168 @@ class App extends EventEmitter {
     };
   }
 
+  /** 行情口径的缓存 key：平台/跨平台/语言都进了请求头，变了订单集就不同 */
+  _marketKey(slug) {
+    const g = this.config.get().global;
+    return `${slug}|${g.platform}|${g.crossplay}|${g.language}`;
+  }
+
+  _rememberQuote(slug, orders) {
+    if (!Array.isArray(orders) || !orders.length) return;
+    if (!this._quoteOrders) this._quoteOrders = new Map();
+    this._quoteOrders.set(this._marketKey(slug), { ts: Date.now(), orders });
+    if (this._quoteOrders.size > 8) {
+      const oldest = Array.from(this._quoteOrders.entries()).sort((a, b) => a[1].ts - b[1].ts)[0];
+      if (oldest) this._quoteOrders.delete(oldest[0]);
+    }
+  }
+
+  /** 取 90 秒内的行情订单做首屏种子；过期就返回 null，交给正常首跑 */
+  _takeQuote(slug) {
+    if (!this._quoteOrders) return null;
+    const hit = this._quoteOrders.get(this._marketKey(slug));
+    if (!hit) return null;
+    if (Date.now() - hit.ts > 90000) {
+      this._quoteOrders.delete(this._marketKey(slug));
+      return null;
+    }
+    return hit.orders;
+  }
+
+  /**
+   * 详情页「显示更多」：从监控单元的内存缓存里分页取，**不发任何 HTTP 请求**。
+   */
+  monitorOrders(id, opts) {
+    const m = this.scheduler.getMonitor(id);
+    if (!m) {
+      const e = new Error('监控目标不存在');
+      e.code = 'NOT_FOUND';
+      throw e;
+    }
+    return m.ordersPage(opts || {});
+  }
+
+  /**
+   * 快速查询（物品）：一次拿回某物品全部 buy+sell 挂单。
+   *   - priority=1：排到监控(5)/统计(8) 之前——这是用户正盯着的操作
+   *   - 15s TTL + 在飞去重，连点不会把限速队列打满
+   *   - 监控里刚好有同一物品的新鲜缓存时直接复用，零请求
+   */
+  async quickOrders(slug, { force = false } = {}) {
+    if (!slug) {
+      const e = new Error('缺少物品标识');
+      e.code = 'INVALID_TARGET';
+      throw e;
+    }
+    const key = this._marketKey(slug);
+    const TTL = 15000;
+    if (!this._quickCache) this._quickCache = new Map();
+    if (!this._quickJobs) this._quickJobs = new Map();
+
+    if (this._quickJobs.has(key)) return this._quickJobs.get(key);
+
+    const hit = this._quickCache.get(key);
+    if (!force && hit && Date.now() - hit.ts < TTL) {
+      return { ...hit.data, fromCache: true, ageSec: Math.round((Date.now() - hit.ts) / 1000) };
+    }
+
+    // 监控里同物品的缓存还新鲜 → 直接算，不打接口
+    if (!force) {
+      const mv = this.scheduler.views().find((v) => v.target.kind === 'market' && v.target.slug === slug);
+      const m = mv && this.scheduler.getMonitor(mv.id);
+      if (m && Array.isArray(m.rawCache) && m.rawCache.length && Date.now() - m.rawCacheAt < 30000) {
+        const data = buildQuickOrders(slug, m.rawCache, 'monitor');
+        this._quickCache.set(key, { ts: Date.now(), data });
+        return data;
+      }
+    }
+
+    const job = (async () => {
+      const orders = await this.marketSource.fetchOrders(slug, {
+        priority: 1,
+        retries: 1,
+        timeoutMs: 12000,
+        label: `快速查询 ${slug}`,
+      });
+      const data = buildQuickOrders(slug, orders, 'http');
+      this._quickCache.set(key, { ts: Date.now(), data });
+      if (this._quickCache.size > 24) {
+        const oldest = Array.from(this._quickCache.entries()).sort((a, b) => a[1].ts - b[1].ts)[0];
+        if (oldest) this._quickCache.delete(oldest[0]);
+      }
+      return data;
+    })();
+    this._quickJobs.set(key, job);
+    try {
+      return await job;
+    } finally {
+      this._quickJobs.delete(key);
+    }
+  }
+
+  /**
+   * 快速查询（紫卡拍卖）：按武器维度查。
+   * 注意接口硬上限 100 条且不支持分页，所以这里不 slice，返回多少就是多少。
+   */
+  async quickAuctions(weaponSlug, { force = false, mode = 'buyout', polarity = '', sortBy = 'price_asc' } = {}) {
+    if (!weaponSlug) {
+      const e = new Error('缺少武器标识');
+      e.code = 'INVALID_TARGET';
+      throw e;
+    }
+    const g = this.config.get().global;
+    const key = `w|${weaponSlug}|${mode}|${polarity}|${sortBy}|${g.platform}|${g.crossplay}|${g.language}`;
+    const TTL = 30000;
+    if (!this._quickAucCache) this._quickAucCache = new Map();
+    if (!this._quickAucJobs) this._quickAucJobs = new Map();
+
+    if (this._quickAucJobs.has(key)) return this._quickAucJobs.get(key);
+
+    const hit = this._quickAucCache.get(key);
+    if (!force && hit && Date.now() - hit.ts < TTL) {
+      return { ...hit.data, fromCache: true, ageSec: Math.round((Date.now() - hit.ts) / 1000) };
+    }
+
+    const target = {
+      kind: 'auction',
+      weaponSlug,
+      auctionMode: mode === 'bid' ? 'bid' : 'buyout',
+      polarity: polarity || null,
+      sortBy,
+      buyerFilter: 'all',
+    };
+
+    // 监控里同武器的新鲜缓存直接复用
+    if (!force) {
+      const mv = this.scheduler.views().find(
+        (v) => v.target.kind === 'auction' && v.target.weaponSlug === weaponSlug
+      );
+      const m = mv && this.scheduler.getMonitor(mv.id);
+      if (m && Array.isArray(m.rawCache) && m.rawCache.length && Date.now() - m.rawCacheAt < 30000) {
+        const data = buildQuickAuctions(weaponSlug, m.rawCache, target, 'monitor');
+        this._quickAucCache.set(key, { ts: Date.now(), data });
+        return data;
+      }
+    }
+
+    const job = (async () => {
+      const list = await this.auctionSource.search(target, { priority: 1 });
+      const data = buildQuickAuctions(weaponSlug, list, target, 'http');
+      this._quickAucCache.set(key, { ts: Date.now(), data });
+      if (this._quickAucCache.size > 24) {
+        const oldest = Array.from(this._quickAucCache.entries()).sort((a, b) => a[1].ts - b[1].ts)[0];
+        if (oldest) this._quickAucCache.delete(oldest[0]);
+      }
+      return data;
+    })();
+    this._quickAucJobs.set(key, job);
+    try {
+      return await job;
+    } finally {
+      this._quickAucJobs.delete(key);
+    }
+  }
+
   /**
    * 套装散件对比：一次拉齐所有散件的最低挂单价。
    *
@@ -251,9 +491,32 @@ class App extends EventEmitter {
   async partsCompare(slug, { force = false, setPrice = null, buyerFilter = 'ingame' } = {}) {
     const detail = await this.itemDetail(slug);
     const parts = detail.parts || [];
-    if (!parts.length) {
+    const extra = detail.extra || [];
+    if (!parts.length && !extra.length) {
       return { setSlug: slug, setZh: detail.zh, setEn: detail.en, parts: [], totals: null, reason: 'not-a-set' };
     }
+    // 配方不完整（例如由 2 把基础武器合成、又推导不出基础套装）：宁可不给合计，也不输出低估的数字
+    if (detail.recipeComplete === false) {
+      return {
+        setSlug: slug,
+        setZh: detail.zh,
+        setEn: detail.en,
+        parts: [],
+        totals: null,
+        reason: 'recipe-incomplete',
+      };
+    }
+
+    // 「2 把基础武器合成」的套装：基础套装也当成一行散件参与取价（need 来自配方推导）
+    const all = [
+      ...parts.map((p) => ({ ...p, need: Number(p.need) || null, isBaseSet: false })),
+      ...extra.map((p) => ({ ...p, need: Number(p.need) || 1, isBaseSet: true })),
+    ];
+    // 配方里已经带了 need 就不再问；没有的走随包件数表（正常路径同样零请求）
+    const unknown = all.filter((p) => !p.isBaseSet && !p.need).map((p) => p.slug);
+    const learned = unknown.length ? await this.catalog.ensurePartNeeds(unknown) : {};
+    const needs = {};
+    for (const p of all) needs[p.slug] = p.isBaseSet ? p.need : p.need || learned[p.slug] || 1;
 
     const g = this.config.get().global;
     const key = `${slug}|${g.platform}|${g.crossplay}|${g.language}|${buyerFilter}`;
@@ -275,14 +538,14 @@ class App extends EventEmitter {
 
     const job = (async () => {
       const ordersBySlug = {};
-      for (const p of parts) {
+      for (const p of all) {
         try {
           ordersBySlug[p.slug] = await this.marketSource.fetchOrders(p.slug, { priority: 3, retries: 1 });
         } catch (e) {
           ordersBySlug[p.slug] = { error: e.kind || e.code || 'error' };
         }
       }
-      const rows = buildCompare(parts, ordersBySlug, { buyerFilter });
+      const rows = buildCompare(all, ordersBySlug, { buyerFilter, needs });
       const data = { setSlug: slug, setZh: detail.zh, setEn: detail.en, parts: rows, ts: Date.now() };
       this._partsCache.set(key, { ts: Date.now(), data });
       if (this._partsCache.size > 12) {
@@ -323,6 +586,9 @@ class App extends EventEmitter {
         t.itemId = best.id;
         t.nameEn = best.en;
         t.nameZh = best.zh;
+        t.tags = best.tags || [];
+        t.maxRank = best.maxRank ?? null;
+        t.subtypes = best.subtypes || [];
       } else {
         const it = this.catalog.bySlug(t.slug);
         if (!it) {
@@ -333,6 +599,9 @@ class App extends EventEmitter {
         t.itemId = it.id;
         t.nameEn = it.en;
         t.nameZh = it.zh;
+        t.tags = it.tags || [];
+        t.maxRank = it.maxRank ?? null;
+        t.subtypes = it.subtypes || [];
       }
     } else {
       const w = this.catalog.weaponBySlug(t.weaponSlug);
@@ -352,7 +621,13 @@ class App extends EventEmitter {
     }
 
     this.store.upsertTarget(t);
-    this.scheduler.addTarget(t);
+    const m = this.scheduler.addTarget(t);
+    // 用户选物品时 itemQuote 已经拉过全量订单：拿来当首屏种子，UI 立刻有数，
+    // 首跑（priority 1）随后用实时数据覆盖。种子不参与通知判定。
+    if (m && t.kind === 'market') {
+      const seedOrders = this._takeQuote(t.slug);
+      if (seedOrders) m.seed(seedOrders);
+    }
     return t;
   }
 
@@ -661,3 +936,40 @@ class App extends EventEmitter {
 }
 
 module.exports = { App, fmtDuration, path };
+
+/**
+ * 快速查询（物品）的返回体：买/卖两侧分开、各自按价格从优到劣排好。
+ * 只做「展示用」的排序，不套用户筛选条件——这里是查询工具，不是监控。
+ */
+function buildQuickOrders(slug, orders, source) {
+  const live = (orders || []).filter((o) => o && o.visible !== false && Number(o.platinum) > 0);
+  const sell = live.filter((o) => o.type === 'sell').sort((a, b) => Number(a.platinum) - Number(b.platinum));
+  const buy = live.filter((o) => o.type === 'buy').sort((a, b) => Number(b.platinum) - Number(a.platinum));
+  return {
+    slug,
+    ts: Date.now(),
+    source,
+    sell: sell.map(compactOrder),
+    buy: buy.map(compactOrder),
+    sellCount: sell.length,
+    buyCount: buy.length,
+    total: live.length,
+  };
+}
+
+/**
+ * 快速查询（紫卡）的返回体。
+ * 接口硬上限 100 条且不支持分页，所以 capped 只用于提示，不做截断。
+ */
+function buildQuickAuctions(weaponSlug, list, target, source) {
+  const priced = eligibleAuctions(list, target);
+  return {
+    weaponSlug,
+    ts: Date.now(),
+    source,
+    mode: target.auctionMode,
+    rows: priced.map((x) => compactAuction(x.a, x.price)),
+    total: priced.length,
+    capped: priced.length >= 100,
+  };
+}
