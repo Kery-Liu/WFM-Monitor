@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
-  "url": "https://gitee.com/Kery1126/WFM-Monitor/releases/download/v1.2.1/WFM-Monitor-Setup-1.2.1.exe",
-  "notes": "调度算法重写：按优先级权重分享配额，预算利用率恒定 85%，间隔随目标数量自动伸缩；容量记忆持久化，重启不再冷启动校准；修复优先级分段控件错位",
+  "version": "1.3.0",
+  "url": "https://gitee.com/Kery1126/WFM-Monitor/releases/download/v1.3.0/WFM-Monitor-Setup-1.3.0.exe",
+  "notes": "等级与精炼筛选、散件按需求件数计价（内置全部 Prime 配方）、新建监控首屏优先、挂单面板自适应与全屏放大、新增快速查询（物品与紫卡，含人群筛选）；修散件合计漏乘件数、窗口变矮时下沿弹跳",
   "force": false
 }

@@ -130,6 +130,19 @@ warframe.market allows 3 requests/second; this app defaults to 2 and should neve
 
 ## Version history
 
+### New in v1.3.0
+
+- Rank & refinement filters
+- Ranks in whisper text
+- Parts total counts copies
+- All Prime recipes bundled
+- Instant first result
+- Order panel fills height
+- Order panel fullscreen
+- Quick lookup for items
+- Quick lookup for rivens
+- Buyer status filter
+
 | Version | Date | What changed |
 |---|---|---|
 | v1.0.0 | 2026-10-24 | First release: polling + WebSocket pricing, riven auction subscriptions by stats, 7-layer network self-check, desktop / webhook / email notifications, Chinese & English UI with dark & light themes |
@@ -141,6 +154,8 @@ warframe.market allows 3 requests/second; this app defaults to 2 and should neve
 | v1.1.4 | 2026-10-26 | Market and riven keep their own drafts: switching never loses input and restores it on the way back; only closing the window discards them |
 | v1.1.5 | 2026-10-26 | Fixes the window growing then shrinking when switching in the default (empty) state |
 | v1.2.0 | 2026-10-30 | Auto scheduling with a bandwidth budget, 90-day percentile and chart toggle, suggested target price, lowest-overall hint, parts comparison window, whisper language follows the recipient, Gitee+GitHub update check; also fixes 1p bait listings skewing the lowest price and the unvalidated `openExternal` |
+| v1.2.1 | 2026-10-30 | Quota-based scheduling wrap-up: tightens the priority segmented control and its copy, persists the learned capacity so restarts skip calibration |
+| v1.3.0 | 2026-11-04 | Rank & refinement visible, selectable and copied; parts priced by required copies (all Prime recipes bundled); first result on new monitors; order panel fills the pane and goes fullscreen; new quick lookup (items + rivens + buyer filter). Fixes parts totals ignoring copy counts and the bottom-edge bouncing on short windows |
 
 See [CHANGELOG.md](./CHANGELOG.md) for the symptom, root cause, fix and verification of every release.
 
